@@ -5,6 +5,7 @@ import { updateSettings } from '../../db/settingsRepo';
 import type { ThemePref } from '../../domain/types';
 import { BackupSection } from './BackupSection';
 import { GoalsForm } from './GoalsForm';
+import { EraseDataSection } from './EraseDataSection';
 import { StorageSection } from './StorageSection';
 import styles from './SettingsPage.module.css';
 
@@ -59,6 +60,7 @@ export default function SettingsPage() {
 
       <BackupSection />
       <StorageSection />
+      <EraseDataSection />
 
       <p className={styles.about}>
         Macro Tracker v{__APP_VERSION__} · Works offline · No account, no tracking: your data never leaves this device.

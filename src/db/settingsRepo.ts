@@ -21,3 +21,12 @@ export async function updateSettings(
     await database.settings.put({ ...current, ...patch, id: 'settings' });
   });
 }
+
+/** Deletes every entry and saved food and resets settings (the first-run prompt shows again). */
+export async function eraseAllData(database: MacroDB = db): Promise<void> {
+  await database.transaction('rw', database.entries, database.savedFoods, database.settings, async () => {
+    await database.entries.clear();
+    await database.savedFoods.clear();
+    await database.settings.put(DEFAULT_SETTINGS);
+  });
+}
