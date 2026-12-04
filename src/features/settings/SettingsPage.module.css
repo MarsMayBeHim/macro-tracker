@@ -112,3 +112,17 @@
   text-align: center;
   color: var(--text-muted);
 }
+
+.calcRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.calcTitle {
+  font-weight: 600;
+}

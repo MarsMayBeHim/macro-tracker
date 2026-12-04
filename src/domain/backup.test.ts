@@ -119,6 +119,15 @@ describe('validateBackup', () => {
     if (!res.ok) expect(res.errors.length).toBeLessThanOrEqual(9);
   });
 
+  it('accepts an optional profile, and older backups without one', () => {
+    const profile = { units: 'metric', sex: 'female', age: 28, heightCm: 168, weightKg: 62, activity: 'light', goal: 'lose' };
+    const withProfile = validateBackup(tamper((r) => (r.settings.profile = profile)));
+    expect(withProfile.ok && withProfile.backup.settings.profile).toEqual(profile);
+    const without = validateBackup(tamper((r) => delete r.settings.profile));
+    expect(without.ok && without.backup.settings.profile).toBeNull();
+    expect(validateBackup(tamper((r) => (r.settings.profile = { ...profile, age: 3 }))).ok).toBe(false);
+  });
+
   it('drops unknown fields and fills optional ones', () => {
     const res = validateBackup(
       tamper((r) => {

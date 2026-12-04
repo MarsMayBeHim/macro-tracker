@@ -4,6 +4,7 @@ import { useSettings } from '../../db/SettingsContext';
 import { updateSettings } from '../../db/settingsRepo';
 import type { ThemePref } from '../../domain/types';
 import { BackupSection } from './BackupSection';
+import { GoalCalculatorButton } from './GoalCalculatorButton';
 import { GoalsForm } from './GoalsForm';
 import { EraseDataSection } from './EraseDataSection';
 import { StorageSection } from './StorageSection';
@@ -27,6 +28,7 @@ export default function SettingsPage() {
         <h2 id="goals-heading" className="section-title">
           Daily goals
         </h2>
+        <GoalCalculatorButton profile={settings.profile} />
         <GoalsForm
           // Re-mount when stored goals change elsewhere (e.g. backup import).
           key={JSON.stringify(settings.goals)}

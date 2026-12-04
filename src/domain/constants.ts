@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   lastBackupDate: null,
   onboarded: false,
+  profile: null,
 };
 
 /** Per-entry maximums: generous, but catch typos like 25000 instead of 250. */

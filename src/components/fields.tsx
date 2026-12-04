@@ -154,3 +154,31 @@ export function Switch({ label, description, checked, onChange }: SwitchProps) {
     </div>
   );
 }
+
+interface SelectProps<T extends string> {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+/** Native <select>: opens the OS picker wheel on phones. */
+export function SelectField<T extends string>({ label, options, value, onChange }: SelectProps<T>) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
+      <div className={styles.selectWrap}>
+        <select id={id} className={`input ${styles.select}`} value={value} onChange={(e) => onChange(e.target.value as T)}>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}

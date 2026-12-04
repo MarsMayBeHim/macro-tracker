@@ -13,6 +13,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | 7. PWA | ✅ |
 | 8. Polish + docs | ✅ |
 | Follow-up: finishing work + deploy | ✅ |
+| Follow-up: goal calculator | ✅ |
 
 ## What's done
 
@@ -55,9 +56,17 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - GitHub Pages enabled (source: GitHub Actions). CI run: tests ✅ build ✅ deploy ✅. Workflow actions bumped to current majors (checkout v7, setup-node v7, upload-pages-artifact v5, deploy-pages v5).
 - Live site checked: HTTPS, all assets 200 with correct types, base path `/macro-tracker/` everywhere, manifest + icons served, service worker active with 14 assets precached, no console errors.
 
+### Follow-up: goal calculator
+- Profile (height, weight, age, sex, activity, goal; metric or imperial) → Mifflin-St Jeor BMR × activity, ±goal adjustment, protein by bodyweight, 25% fat, carbs as the remainder; live preview.
+- First run is now 2 steps: body stats → suggested goals you can edit before saving (skippable; Back keeps your inputs).
+- Settings → Daily goals → Calculate/Recalculate (prefilled from the saved profile). Applying overwrites goals, which stay editable.
+- Profile stored in settings and included in backups (optional, so older backups still import).
+- Verified in the browser: preview numbers match the tests, unit switch converts values, override (protein 128 → 160) is kept, Recalculate updates goals.
+
 ## What's tested
 
-**Automated: 68 Vitest tests, all passing**
+**Automated: 82 Vitest tests, all passing**
+- Goal calculator: BMR formula, activity/goal factors, protein cap, calorie floor, unit conversion, form parsing, unit switching, profile sanitizing (`goalCalculator.test.ts`)
 - Daily totals, meal grouping, per-day totals (`totals.test.ts`)
 - Goal progress: limit vs minimum goals, over/hit, zero goals (`totals.test.ts`)
 - Serving multiplier math, custom multiplier parsing, saved-food sort/search/duplicates (`savedFoods.test.ts`)

@@ -1,5 +1,6 @@
 import { BACKUP_REMINDER_DAYS, DEFAULT_SETTINGS, ENTRY_LIMITS, GOAL_LIMITS, SCHEMA_VERSION } from './constants';
 import { isValidDateKey, toDateKey } from './dates';
+import { sanitizeProfile } from './goalCalculator';
 import { MEALS, type Entry, type Meal, type SavedFood, type Settings, type ThemePref } from './types';
 
 export const BACKUP_APP_ID = 'macro-tracker';
@@ -157,8 +158,12 @@ function validateSettings(c: Collector, raw: unknown): Omit<Settings, 'id'> {
   if (lastBackupDate !== null && (typeof lastBackupDate !== 'string' || Number.isNaN(Date.parse(lastBackupDate)))) {
     c.add('settings.lastBackupDate', 'must be a date or null');
   }
+  // Optional (added after v1 backups existed): absent or null is fine.
+  const profile = raw.profile == null ? null : sanitizeProfile(raw.profile);
+  if (raw.profile != null && !profile) c.add('settings.profile', 'has invalid body stats');
   return {
     goals,
+    profile,
     proteinOnlyMode: proteinOnlyMode === true,
     theme: THEMES.includes(theme as ThemePref) ? (theme as ThemePref) : 'system',
     lastBackupDate: typeof lastBackupDate === 'string' ? lastBackupDate : null,

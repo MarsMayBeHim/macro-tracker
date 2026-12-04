@@ -1,3 +1,5 @@
+import type { Profile } from './goalCalculator';
+
 export const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 export type Meal = (typeof MEALS)[number];
 
@@ -40,4 +42,6 @@ export interface Settings {
   lastBackupDate: string | null;
   /** False until the first-run prompt has been answered. */
   onboarded: boolean;
+  /** Body stats for the goal calculator; null until entered. Goals stay the source of truth. */
+  profile: Profile | null;
 }

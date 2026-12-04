@@ -14,6 +14,7 @@ No account, no backend, no tracking: everything is stored in IndexedDB on your d
 - **Saved foods**: create them directly or save any entry. Searchable, sorted by most used. One tap logs at 0.5× / 1× / 1.5× / 2× / custom servings.
 - **History**: 7/30-day calorie and protein charts with goal lines, averages, protein-goal days, and a list of every logged day.
 - **Backup**: JSON export, and import with validation and Merge/Replace. Persistent-storage request and a 7-day backup reminder.
+- **Goal calculator**: enter height, weight, age, sex, activity and goal (lose/maintain/gain; cm/kg or ft/lb) to get suggested calories and macros. Shown on first run and under Settings → Recalculate; every goal stays editable.
 - **Settings**: goals, protein-only mode (hides carbs/fat), System/Light/Dark theme, and erase all data (with confirmation).
 - **PWA**: installable on iPhone (Safari → Add to Home Screen) and Android (Chrome → Install app); safe-area aware; offline after first load.
 
@@ -52,7 +53,7 @@ npm run preview    # http://localhost:4173
 npm test
 ```
 
-68 unit tests cover daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
+82 unit tests cover the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
 input validation, history stats, backup validation, merge/replace planning, and the IndexedDB repositories
 (via `fake-indexeddb`, including a full export → JSON → import round trip). Tests run in `America/New_York` (set
 in `vite.config.ts`) so DST cases are deterministic on any machine.

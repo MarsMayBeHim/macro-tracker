@@ -79,3 +79,12 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Workflow actions bumped** to checkout v7 / setup-node v7 / upload-pages-artifact v5 / deploy-pages v5, after the first run warned that the v4 actions target the deprecated Node 20 runtime.
 - **Erase all data** added (the earlier known limitation), behind a confirmation sheet that states exact counts. It resets settings too, so the first-run prompt reappears.
 - **`theme-color` follows a manual theme override**: both scheme-specific meta tags get the chosen theme's background. iOS ignores this for the status bar, so that cosmetic caveat remains there only.
+
+## Follow-up — Goal calculator
+- **More inputs than height and weight**: calorie needs can't be estimated from those two alone. The standard Mifflin-St Jeor equation also needs age and sex, and an activity level and a lose/maintain/gain goal turn BMR into a target. All are on one short form with sensible defaults (moderate, maintain).
+- **Formula choices**: BMR × activity factor (1.2–1.9); lose = −20%, gain = +10%; rounded to 10 kcal. Protein 2.0 / 1.6 / 1.8 g per kg for lose / maintain / gain, capped at 35% of calories so very high bodyweights don't produce extreme targets. Fat 25% of calories; carbs fill the rest.
+- **Safety floor**: targets aren't pushed below 1200 kcal (female) / 1500 kcal (male), or below maintenance if that's lower, and the preview says when this applied. A "not medical advice" note is shown.
+- **Goals stay the source of truth**: the calculator only *suggests*; applying it writes goals, which you can edit like before. There's no hidden "auto" mode that could silently overwrite your edits later. Recalculate is explicit.
+- **Profile stored metric** (cm/kg) with your preferred display units, so switching units never loses precision.
+- **Additive schema change**: `settings.profile` is optional (`null` by default). The IndexedDB schema (no index change) and `SCHEMA_VERSION` stay the same; older backups import fine, and invalid profiles in a backup are reported like other fields.
+- **First run asks for the profile first**, then shows the suggested goals for review. Both steps can be skipped.

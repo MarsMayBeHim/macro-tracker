@@ -134,3 +134,26 @@
 .switch:checked::after {
   transform: translateX(20px);
 }
+
+/* ---- Select ---- */
+.selectWrap {
+  position: relative;
+}
+
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select {
+  padding-right: 36px;
+  text-overflow: ellipsis;
+}
