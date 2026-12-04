@@ -39,3 +39,12 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Saved foods need a name**; entries don't. "Also save to Saved foods" on the add form asks for a name only when ticked.
 - **Sort**: times used ↓, then last used ↓, then A–Z. Search is case- and accent-insensitive and matches all words in any order.
 - Quick-add logs to the **day selected on Today** (shown at the top of the Saved tab), so you can back-fill yesterday from Saved too.
+
+## Phase 5 — History & trends
+- **Two separate charts (calories, protein)**, never one dual-axis chart: the scales differ ~15×. Bar charts with a dashed goal line; unlogged days are gaps, not zero bars.
+- **Averages count only logged days.** An unlogged day is missing data, not a 0-calorie day. Tiles say e.g. "4/6 days" so the denominator is visible.
+- **History colors use your *current* goals**: goals aren't versioned per day. Simple, and it matches "am I on track for what I want now". Storing goal history would be a schema change (noted for later).
+- **Day list instead of a calendar**: denser on a phone, and it doubles as the accessible "table view" of the charts. Tapping a day opens it on Today. It pages 30 days at a time.
+- **Chart colors were validated** (light #0d9488/#2f5fd0, dark #12a99a/#6b93f5) for contrast, chroma and color-blind separation. Over-goal and goal-hit cues always come with a text/icon equivalent.
+- **All entries are loaded once for History**: years of data is a few thousand small rows, so it's fast. An index-only aggregate isn't worth the complexity yet.
+- **Recharts is code-split** into the History chunk (~122 kB gz) so Today loads fast; the service worker precaches it for offline use.

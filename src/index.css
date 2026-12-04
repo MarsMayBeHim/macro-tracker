@@ -45,6 +45,9 @@
   --danger: #c0262d;
   --danger-soft: #fde4e4;
   --track: #e6e8ec;
+  --chart-cal: #0d9488;
+  --chart-protein: #2f5fd0;
+  --chart-grid: #eceef1;
 }
 
 /* Dark theme: follows the system unless the user picked a theme explicitly. */
@@ -73,6 +76,9 @@
     --danger: #f87171;
     --danger-soft: #3b1618;
     --track: #2a2f36;
+    --chart-cal: #12a99a;
+    --chart-protein: #6b93f5;
+    --chart-grid: #252a31;
   }
 }
 
@@ -101,6 +107,9 @@
   --danger: #f87171;
   --danger-soft: #3b1618;
   --track: #2a2f36;
+  --chart-cal: #12a99a;
+  --chart-protein: #6b93f5;
+  --chart-grid: #252a31;
 }
 
 :root[data-theme='light'] {

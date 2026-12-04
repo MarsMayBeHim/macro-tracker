@@ -6,7 +6,7 @@
 | 2. Data layer + settings + first run | ✅ done |
 | 3. Logging + Today dashboard | ✅ done |
 | 4. Saved foods | ✅ done |
-| 5. History + charts | ⏳ |
+| 5. History + charts | ✅ done |
 | 6. Backup | ⏳ |
 | 7. PWA | ⏳ |
 | 8. Polish + docs | ⏳ |
@@ -36,5 +36,10 @@
 - "Save to Saved foods" from the entry editor, plus an "Also save to Saved foods" checkbox on the add form.
 - Tests: serving multiplier math, custom multiplier parsing, sort, search, duplicate detection, repo log/undo transaction.
 - Manually verified: create food → log at 1.5× → usage count updates.
+
+## Phase 5
+- History tab: 7/30-day toggle, stat tiles (avg calories, avg protein, protein-goal days), calorie and protein bar charts with goal lines + tooltips, logged-days list (tap → open day on Today), empty state.
+- Tests: series building (gaps for unlogged days), stats over logged days, nice axis ticks.
+- Manually verified with ~20 seeded days at 375px in dark mode.
 ## Known issues
 - `npm audit`: 4 moderate, build-time only (see DECISIONS.md).
