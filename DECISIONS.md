@@ -23,3 +23,10 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Theme mirror in localStorage**: IndexedDB is async, so a tiny inline script reads a cached copy of the theme to avoid a light→dark flash on launch. IndexedDB stays the source of truth.
 - **Midnight rollover**: if the app stays open past midnight and you were viewing "today", it moves to the new day when the app regains focus.
 - **Tests run with `TZ=America/New_York`** (set in `vite.config.ts`) so the DST/local-date tests mean the same thing on every machine.
+
+## Phase 3 — Logging & Today
+- **Inline add form, not a modal**: fastest repeat entry. After Add, the form clears and focus jumps to **Calories** (the only required field). Focus is moved *synchronously* in the submit handler, because iOS only keeps the keyboard open for `focus()` calls made inside the tap gesture, not after an `await`.
+- **Delete is immediate + Undo toast (5 s)**, no confirm dialog. Undo re-inserts the exact same record (same id/timestamp).
+- **Goal semantics**: protein is a *minimum* (green "Goal hit" chip at ≥100%), while calories/carbs/fat are *limits* (amber when over, never red). The wording is neutral: "Over goal by 150 cal".
+- **Past-day entries** get that day's date with the current clock time as their timestamp, so ordering still looks natural.
+- **Date picker** is a transparent native `<input type="date">` over a calendar icon, so it opens the OS picker on iOS/Android, with `showPicker()` for desktop.

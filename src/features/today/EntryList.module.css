@@ -1,0 +1,111 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: fade-up 0.25s var(--ease);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.groupTitle {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.subtotal {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 4px 10px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.main:hover {
+  background: var(--surface-2);
+}
+
+.main:focus-visible {
+  outline-offset: -2px;
+}
+
+.line1 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name[data-empty] {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.cal {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.line2 {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.delete {
+  flex-shrink: 0;
+  margin-right: 4px;
+  color: var(--text-muted);
+}
+
+.delete:hover {
+  color: var(--danger);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

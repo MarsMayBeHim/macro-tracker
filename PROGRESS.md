@@ -4,7 +4,7 @@
 | --- | --- |
 | 1. Setup, layout, tab bar, routing | ✅ done |
 | 2. Data layer + settings + first run | ✅ done |
-| 3. Logging + Today dashboard | ⏳ |
+| 3. Logging + Today dashboard | ✅ done |
 | 4. Saved foods | ⏳ |
 | 5. History + charts | ⏳ |
 | 6. Backup | ⏳ |
@@ -22,5 +22,12 @@
 - Settings page: goals form (validated), protein-only switch, theme (System/Light/Dark) with flash-free preload.
 - First-run welcome sheet (save goals or keep defaults). Shared components: Sheet (`<dialog>`), Toast, NumberField, SegmentedControl, Switch.
 - Tests: dates (local-day, DST, ranges), validation, meal defaults, settings repo on fake-indexeddb.
+
+## Phase 3
+- Today screen: dashboard (calorie ring, remaining, macro bars with subtle hit/over cues), day nav (prev/next, native date picker, Today button, capped at today).
+- Add form: meal defaulting by time, numeric keypad, only calories required, clears + refocuses for repeat entry.
+- Entries grouped by meal with times and subtotals; tap to edit (sheet), delete with Undo toast.
+- Tests: totals, meal grouping, per-day totals, goal progress (limit/minimum, zero goal), entries repo (CRUD + undo + range).
+- Manually verified in the browser at 375px: add, comma decimals, refocus, delete + undo, edit sheet.
 ## Known issues
 - `npm audit`: 4 moderate, build-time only (see DECISIONS.md).

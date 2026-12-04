@@ -1,3 +1,61 @@
+import { useState } from 'react';
+import { useAppState } from '../../app/AppStateContext';
+import { goToTab } from '../../app/routes';
+import { useToast } from '../../components/Toast';
+import { deleteEntry, restoreEntry, updateEntry } from '../../db/entriesRepo';
+import { useSettings } from '../../db/SettingsContext';
+import { useDayEntries } from '../../db/useDayEntries';
+import type { Entry } from '../../domain/types';
+import { sumMacros } from '../../domain/totals';
+import { AddEntryForm } from './AddEntryForm';
+import { Dashboard } from './Dashboard';
+import { DayNav } from './DayNav';
+import { EntryEditor } from './EntryEditor';
+import { EntryList } from './EntryList';
+import styles from './TodayPage.module.css';
+
 export default function TodayPage() {
-  return <h1>Today</h1>;
+  const { selectedDate, today } = useAppState();
+  const settings = useSettings();
+  const toast = useToast();
+  const entries = useDayEntries(selectedDate);
+  const [editing, setEditing] = useState<Entry | null>(null);
+
+  const handleDelete = async (entry: Entry) => {
+    setEditing(null);
+    const removed = await deleteEntry(entry.id);
+    if (!removed) return;
+    toast({
+      message: `Deleted ${removed.name || 'entry'}`,
+      actionLabel: 'Undo',
+      onAction: () => void restoreEntry(removed),
+    });
+  };
+
+  return (
+    <div className={styles.page}>
+      <DayNav />
+      <Dashboard totals={sumMacros(entries ?? [])} goals={settings.goals} proteinOnly={settings.proteinOnlyMode} />
+      <AddEntryForm date={selectedDate} proteinOnly={settings.proteinOnlyMode} onOpenSaved={() => goToTab('saved')} />
+      {entries && (
+        <EntryList
+          entries={entries}
+          proteinOnly={settings.proteinOnlyMode}
+          isToday={selectedDate === today}
+          onEdit={setEditing}
+          onDelete={(e) => void handleDelete(e)}
+        />
+      )}
+      <EntryEditor
+        entry={editing}
+        proteinOnly={settings.proteinOnlyMode}
+        onClose={() => setEditing(null)}
+        onDelete={(e) => void handleDelete(e)}
+        onSave={(id, patch) => {
+          setEditing(null);
+          void updateEntry(id, patch);
+        }}
+      />
+    </div>
+  );
 }
