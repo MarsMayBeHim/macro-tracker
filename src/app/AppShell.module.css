@@ -1,0 +1,29 @@
+.shell {
+  min-height: 100dvh;
+}
+
+.main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px)
+    calc(var(--tabbar-h) + var(--safe-bottom) + 24px) calc(var(--safe-left) + 16px);
+}
+
+.page {
+  animation: page-in 0.22s var(--ease);
+}
+
+.loading {
+  min-height: 50vh;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

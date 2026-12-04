@@ -1,0 +1,20 @@
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+/**
+ * Public base path — the ONE place to change it.
+ * '/' for a root domain (Netlify, Vercel, custom domain),
+ * '/<repo-name>/' for GitHub Pages project sites.
+ * Can be overridden at build time: BASE_PATH=/macro-tracker/ npm run build
+ */
+const BASE_PATH = process.env.BASE_PATH ?? '/';
+
+export default defineConfig({
+  base: BASE_PATH,
+  plugins: [react()],
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
+});
