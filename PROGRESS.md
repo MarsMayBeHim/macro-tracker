@@ -1,57 +1,76 @@
 # Progress
 
+All 8 phases are complete. Every phase ended with `npm run typecheck`, `npm test` and `npm run build` passing, then a commit.
+
 | Phase | Status |
 | --- | --- |
-| 1. Setup, layout, tab bar, routing | ✅ done |
-| 2. Data layer + settings + first run | ✅ done |
-| 3. Logging + Today dashboard | ✅ done |
-| 4. Saved foods | ✅ done |
-| 5. History + charts | ✅ done |
-| 6. Backup | ✅ done |
-| 7. PWA | ✅ done |
-| 8. Polish + docs | ⏳ |
+| 1. Setup, layout, tab bar, routing | ✅ |
+| 2. Data layer + settings + first run | ✅ |
+| 3. Logging + Today dashboard | ✅ |
+| 4. Saved foods | ✅ |
+| 5. History + charts | ✅ |
+| 6. Backup | ✅ |
+| 7. PWA | ✅ |
+| 8. Polish + docs | ✅ |
 
-## Phase 1
-- Vite 8 + React 19 + TS 7 + Vitest 5 configured; base path in `vite.config.ts` (`BASE_PATH`).
-- App shell with fixed bottom tab bar (safe-area aware), hash routing, light/dark tokens.
-- Checks: typecheck ✅, tests ✅ (2), build ✅.
+## What's done
 
+### Phase 1: Setup
+- Vite 8 + React 19 + TypeScript 7 + Vitest 5. Base path in one place (`vite.config.ts` → `BASE_PATH`, env-overridable, validated).
+- App shell, fixed bottom tab bar (safe-area aware), hash routing, light/dark design tokens.
 
-## Phase 2
-- Dexie DB (`entries`, `savedFoods`, `settings`), schema version constant, settings repo with first-launch defaults.
-- Settings page: goals form (validated), protein-only switch, theme (System/Light/Dark) with flash-free preload.
-- First-run welcome sheet (save goals or keep defaults). Shared components: Sheet (`<dialog>`), Toast, NumberField, SegmentedControl, Switch.
-- Tests: dates (local-day, DST, ranges), validation, meal defaults, settings repo on fake-indexeddb.
+### Phase 2: Data layer & settings
+- Dexie DB (`entries`, `savedFoods`, `settings`) with `SCHEMA_VERSION`, repositories, settings created with defaults before first render.
+- Settings: validated goals form, protein-only switch, theme System/Light/Dark (flash-free). First-run welcome sheet.
+- Shared components: Sheet (`<dialog>`), Toast (with action), NumberField (`inputmode="decimal"`), SegmentedControl, Switch.
 
-## Phase 3
-- Today screen: dashboard (calorie ring, remaining, macro bars with subtle hit/over cues), day nav (prev/next, native date picker, Today button, capped at today).
-- Add form: meal defaulting by time, numeric keypad, only calories required, clears + refocuses for repeat entry.
-- Entries grouped by meal with times and subtotals; tap to edit (sheet), delete with Undo toast.
-- Tests: totals, meal grouping, per-day totals, goal progress (limit/minimum, zero goal), entries repo (CRUD + undo + range).
-- Manually verified in the browser at 375px: add, comma decimals, refocus, delete + undo, edit sheet.
+### Phase 3: Today
+- Dashboard: calorie ring, big remaining number, macro bars, subtle "Goal hit" / over cues.
+- Day navigation: ‹ ›, native date picker, Today button, capped at today, follows midnight rollover.
+- Add form (meal by time of day, only calories required, clears + refocuses), meal-grouped list with times and subtotals, edit sheet, delete with Undo.
 
-## Phase 4
-- Saved tab: create/edit/delete (with Undo), search, most-used sort, empty + no-results states.
-- Log sheet: meal, servings 0.5× / 1× / 1.5× / 2× / custom, live preview, Undo after logging.
-- "Save to Saved foods" from the entry editor, plus an "Also save to Saved foods" checkbox on the add form.
-- Tests: serving multiplier math, custom multiplier parsing, sort, search, duplicate detection, repo log/undo transaction.
-- Manually verified: create food → log at 1.5× → usage count updates.
+### Phase 4: Saved foods
+- CRUD with Undo, search, most-used sort, log sheet with 0.5×/1×/1.5×/2×/custom and live preview, Undo after logging.
+- Save from the entry editor or via "Also save to Saved foods" on the add form; duplicates are detected.
 
-## Phase 5
-- History tab: 7/30-day toggle, stat tiles (avg calories, avg protein, protein-goal days), calorie and protein bar charts with goal lines + tooltips, logged-days list (tap → open day on Today), empty state.
-- Tests: series building (gaps for unlogged days), stats over logged days, nice axis ticks.
-- Manually verified with ~20 seeded days at 375px in dark mode.
+### Phase 5: History
+- 7/30-day toggle, stat tiles (avg calories, avg protein, protein-goal days), calorie + protein bar charts with goal lines and tooltips, logged-days list → opens the day on Today.
 
-## Phase 6
-- Export (share sheet on iOS, download elsewhere), import with validation → confirm sheet with Merge/Replace summary → atomic apply.
-- Persistent storage requested at startup; status + usage + retry in Settings. Last-backup display, 7-day reminder note and tab badge.
-- Tests: backup creation/filename, validation (good file, junk, newer version, field errors, duplicates, caps, defaults), merge/replace planning, reminder logic, full export→JSON→import round trip on fake-indexeddb.
-- Manually verified import confirm (merge + replace summaries) and the invalid-file error list in the browser. Export download wasn't clicked (it would write to your Downloads); it's covered by tests.
+### Phase 6: Backup
+- Export (iOS share sheet / download), import with validation → Merge/Replace confirm → atomic apply.
+- `navigator.storage.persist()` at launch, status + usage + retry in Settings; last-backup display, >7-day reminder note + tab dot.
 
-## Phase 7
-- Manifest (name/short_name/colors/standalone/start_url/scope/id/icons incl. maskable), Workbox SW precaching all assets, update-available toast, offline-ready toast.
-- iOS: apple-mobile-web-app-* meta, apple-touch-icon 180, viewport-fit=cover + safe-area insets, 16px inputs.
-- Icons generated from SVG via `npm run icons` (192, 512, maskable 512, apple 180, favicon 32).
-- Verified: production build served by `vite preview` → SW active and controlling, 14 assets precached; stopped the server and reloaded → app (incl. History chunk) loads fully offline. Subpath build (`/macro-tracker/`) checked: all URLs, start_url and scope correct.
-## Known issues
-- `npm audit`: 4 moderate, build-time only (see DECISIONS.md).
+### Phase 7: PWA
+- Manifest, generated icons (incl. maskable + apple-touch), Workbox precache of everything, update/offline-ready toasts, iOS meta tags, safe areas.
+
+### Phase 8: Polish
+- "Add to <day>" label when logging to a past day; number fields select their value on focus; light-mode, protein-only and keyboard-focus pass; GitHub Pages workflow; README / DEPLOY / MORNING.
+
+## What's tested
+
+**Automated: 67 Vitest tests, all passing**
+- Daily totals, meal grouping, per-day totals (`totals.test.ts`)
+- Goal progress: limit vs minimum goals, over/hit, zero goals (`totals.test.ts`)
+- Serving multiplier math, custom multiplier parsing, saved-food sort/search/duplicates (`savedFoods.test.ts`)
+- Local-date logic: local vs UTC day, DST transitions, ranges, past-day timestamps, labels (`dates.test.ts`)
+- Input validation and meal defaults (`validation.test.ts`)
+- History series, stats over logged days, axis ticks (`history.test.ts`)
+- Backup validation: valid round trip, junk, newer version, field errors with paths, duplicates, error cap, defaults; merge/replace planning; reminder (`backup.test.ts`)
+- IndexedDB repos on fake-indexeddb: settings, entries CRUD + undo + ranges, saved-food log/undo transaction, full export → JSON → import round trip, merge semantics (`src/db/*.test.ts`)
+
+**Manually, in desktop Chromium (built-in browser, 375px mobile emulation + desktop)**
+- Welcome sheet, add/edit/delete/undo, comma decimals, refocus after Add, saved food create → log at 1.5×, history with seeded data (7 + 30 days), import confirm (merge + replace) and invalid-file errors, light + dark mode, protein-only mode, keyboard focus.
+- Production build under `vite preview`: SW active and controlling, assets precached; with the server **stopped**, the app (including the History chunk) loads offline.
+- Subpath build `/macro-tracker/`: all asset URLs, manifest `start_url`/`scope`/`id` correct.
+
+## What's left / not verified
+- **Not tested on a real iPhone or Android device**: no device was available. See MORNING.md for the checklist.
+- Export download not clicked in the browser (it would have written into your Downloads folder); it's covered by unit tests.
+- Not deployed (needs your accounts). See DEPLOY.md.
+
+## Known issues / limitations
+- `npm audit`: 4 moderate advisories in build-time-only Workbox dependencies (glob/minimatch); nothing ships to the browser.
+- iOS status bar follows the *system* theme, so with a manual Dark override on a light-mode iPhone the status bar stays light. Cosmetic.
+- History colors days against your *current* goals (goals aren't stored per day).
+- No "delete all data" button (clear site data in the browser, or Replace-import a backup).
+- Node.js was installed portably (not on PATH); see MORNING.md.

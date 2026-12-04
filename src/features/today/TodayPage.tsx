@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast';
 import { deleteEntry, restoreEntry, updateEntry } from '../../db/entriesRepo';
 import { useSettings } from '../../db/SettingsContext';
 import { useDayEntries } from '../../db/useDayEntries';
+import { formatDayLabel } from '../../domain/dates';
 import type { Entry } from '../../domain/types';
 import { sumMacros } from '../../domain/totals';
 import { AddEntryForm } from './AddEntryForm';
@@ -37,7 +38,10 @@ export default function TodayPage() {
     <div className={styles.page}>
       <DayNav />
       <Dashboard totals={sumMacros(entries ?? [])} goals={settings.goals} proteinOnly={settings.proteinOnlyMode} />
-      <AddEntryForm date={selectedDate} proteinOnly={settings.proteinOnlyMode} onOpenSaved={() => goToTab('saved')} />
+      <AddEntryForm
+        date={selectedDate}
+        pastDayLabel={selectedDate === today ? undefined : formatDayLabel(selectedDate, today)}
+        proteinOnly={settings.proteinOnlyMode} onOpenSaved={() => goToTab('saved')} />
       {entries && (
         <EntryList
           entries={entries}

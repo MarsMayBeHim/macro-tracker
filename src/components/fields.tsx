@@ -70,6 +70,8 @@ export function NumberField({ label, error, hint, hideLabel, inputRef, unit, val
           enterKeyHint="next"
           value={value}
           onChange={(e) => onValueChange(e.target.value)}
+          // Select a prefilled value so typing replaces it (editing goals/entries).
+          onFocus={(e) => e.currentTarget.select()}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...input}

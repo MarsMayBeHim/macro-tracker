@@ -65,3 +65,9 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Icons**: a teal tile with a "progress ring" mark. `icon.svg` (rounded) is the favicon and the Android `any` icon. `icon-maskable.svg` is full-bleed with the art inside the 80% safe zone, used for maskable *and* the Apple touch icon (iOS adds its own rounding and dislikes transparency). `npm run icons` regenerates the PNGs with sharp.
 - **Base path guard**: `vite.config.ts` throws if `BASE_PATH` isn't like `/` or `/repo/`, because Git Bash silently rewrites `/repo/` into a Windows path (`MSYS_NO_PATHCONV=1` fixes it).
 - `start_url`, `scope` and `id` all equal the base path, so the installed app's identity survives future manifest tweaks.
+
+## Phase 8 — Polish
+- **Add button says "Add to Yesterday" / "Add to Mon, Nov 30"** when the selected day isn't today, so you can't log to the wrong day by accident.
+- **Number fields select their contents on focus**: editing a goal or an entry is "tap, type" instead of "tap, delete, type".
+- **GitHub Pages workflow included** (`.github/workflows/deploy.yml`): it runs tests, derives `BASE_PATH` from the repo name, and deploys. Nothing runs until you push to GitHub and enable Pages.
+- **Status-bar caveat accepted**: with a manual theme override that differs from the iPhone's system appearance, the iOS status bar won't match. Fixing it needs `black-translucent` plus a custom header behind the status bar, which isn't worth the complexity for v1.

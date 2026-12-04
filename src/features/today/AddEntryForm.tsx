@@ -13,11 +13,13 @@ import styles from './AddEntryForm.module.css';
 
 interface Props {
   date: string;
+  /** Label for the button when logging to a day other than today, e.g. "Mon, Nov 30". */
+  pastDayLabel?: string;
   proteinOnly: boolean;
   onOpenSaved: () => void;
 }
 
-export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
+export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: Props) {
   const toast = useToast();
   const [meal, setMeal] = useState<Meal>(() => defaultMealFor());
   const [name, setName] = useState('');
@@ -101,7 +103,7 @@ export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
             Also save to Saved foods
           </label>
           <button type="submit" className={`btn btn-primary ${styles.addBtn}`}>
-            Add
+            {pastDayLabel ? `Add to ${pastDayLabel}` : 'Add'}
           </button>
         </div>
       </form>
