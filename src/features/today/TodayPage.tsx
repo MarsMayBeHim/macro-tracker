@@ -11,6 +11,7 @@ import { AddEntryForm } from './AddEntryForm';
 import { Dashboard } from './Dashboard';
 import { DayNav } from './DayNav';
 import { EntryEditor } from './EntryEditor';
+import { SaveAsFoodButton } from './SaveAsFoodButton';
 import { EntryList } from './EntryList';
 import styles from './TodayPage.module.css';
 
@@ -51,6 +52,7 @@ export default function TodayPage() {
         proteinOnly={settings.proteinOnlyMode}
         onClose={() => setEditing(null)}
         onDelete={(e) => void handleDelete(e)}
+        extraActions={(values) => <SaveAsFoodButton values={values} />}
         onSave={(id, patch) => {
           setEditing(null);
           void updateEntry(id, patch);

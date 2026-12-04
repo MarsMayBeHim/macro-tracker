@@ -5,7 +5,7 @@
 | 1. Setup, layout, tab bar, routing | ✅ done |
 | 2. Data layer + settings + first run | ✅ done |
 | 3. Logging + Today dashboard | ✅ done |
-| 4. Saved foods | ⏳ |
+| 4. Saved foods | ✅ done |
 | 5. History + charts | ⏳ |
 | 6. Backup | ⏳ |
 | 7. PWA | ⏳ |
@@ -29,5 +29,12 @@
 - Entries grouped by meal with times and subtotals; tap to edit (sheet), delete with Undo toast.
 - Tests: totals, meal grouping, per-day totals, goal progress (limit/minimum, zero goal), entries repo (CRUD + undo + range).
 - Manually verified in the browser at 375px: add, comma decimals, refocus, delete + undo, edit sheet.
+
+## Phase 4
+- Saved tab: create/edit/delete (with Undo), search, most-used sort, empty + no-results states.
+- Log sheet: meal, servings 0.5× / 1× / 1.5× / 2× / custom, live preview, Undo after logging.
+- "Save to Saved foods" from the entry editor, plus an "Also save to Saved foods" checkbox on the add form.
+- Tests: serving multiplier math, custom multiplier parsing, sort, search, duplicate detection, repo log/undo transaction.
+- Manually verified: create food → log at 1.5× → usage count updates.
 ## Known issues
 - `npm audit`: 4 moderate, build-time only (see DECISIONS.md).

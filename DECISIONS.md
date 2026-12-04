@@ -30,3 +30,12 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Goal semantics**: protein is a *minimum* (green "Goal hit" chip at ≥100%), while calories/carbs/fat are *limits* (amber when over, never red). The wording is neutral: "Over goal by 150 cal".
 - **Past-day entries** get that day's date with the current clock time as their timestamp, so ordering still looks natural.
 - **Date picker** is a transparent native `<input type="date">` over a calendar icon, so it opens the OS picker on iOS/Android, with `showPicker()` for desktop.
+
+## Phase 4 — Saved foods
+- **Logged name includes the serving**: logging 1.5× "Protein shake" creates the entry "Protein shake ×1.5", so the day list shows what was actually eaten.
+- **Scaled values**: calories round to whole numbers, macros to 0.1 g. Custom multiplier allowed in (0, 20], accepts `0,75` or `2x`.
+- **Logging is one transaction** (add entry + bump `timesUsed`/`lastUsed`), and its Undo reverts both.
+- **No duplicate saved foods**: "Save to Saved foods" is a no-op if a food with the same name (case-insensitive) and identical macros exists.
+- **Saved foods need a name**; entries don't. "Also save to Saved foods" on the add form asks for a name only when ticked.
+- **Sort**: times used ↓, then last used ↓, then A–Z. Search is case- and accent-insensitive and matches all words in any order.
+- Quick-add logs to the **day selected on Today** (shown at the top of the Saved tab), so you can back-fill yesterday from Saved too.

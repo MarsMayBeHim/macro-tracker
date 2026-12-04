@@ -3,6 +3,7 @@ import { SegmentedControl, TextField } from '../../components/fields';
 import { MacroInputs } from '../../components/MacroInputs';
 import { useToast } from '../../components/Toast';
 import { addEntry } from '../../db/entriesRepo';
+import { saveAsFood } from '../../db/savedFoodsRepo';
 import { defaultMealFor } from '../../domain/meals';
 import { MAX_NAME_LENGTH } from '../../domain/constants';
 import type { Meal } from '../../domain/types';
@@ -22,14 +23,22 @@ export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
   const [name, setName] = useState('');
   const [form, setForm] = useState<MacroForm>(EMPTY_MACRO_FORM);
   const [errors, setErrors] = useState<MacroErrors>({});
+  const [alsoSave, setAlsoSave] = useState(false);
+  const [nameError, setNameError] = useState<string>();
   const caloriesRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const result = validateEntryForm(form);
+    const missingName = alsoSave && !name.trim();
+    setNameError(missingName ? 'Name it to save it as a food' : undefined);
     if (!result.ok) {
       setErrors(result.errors);
       caloriesRef.current?.focus();
+      return;
+    }
+    if (missingName) {
+      setErrors({});
       return;
     }
     const snapshot = { name, form };
@@ -38,9 +47,16 @@ export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
     setName('');
     setForm(EMPTY_MACRO_FORM);
     setErrors({});
+    setAlsoSave(false);
     caloriesRef.current?.focus();
 
-    addEntry({ date, meal, name: snapshot.name, ...result.macros }).catch((err: unknown) => {
+    addEntry({ date, meal, name: snapshot.name, ...result.macros })
+      .then(async () => {
+        if (!alsoSave) return;
+        const { created } = await saveAsFood({ name: snapshot.name, ...result.macros });
+        toast({ message: created ? `Added and saved “${snapshot.name.trim()}”` : 'Added (already in Saved foods)', duration: 3000 });
+      })
+      .catch((err: unknown) => {
       console.error(err);
       setName(snapshot.name);
       setForm(snapshot.form);
@@ -68,6 +84,7 @@ export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
           maxLength={MAX_NAME_LENGTH}
           autoComplete="off"
           enterKeyHint="next"
+          error={nameError}
           onChange={(e) => setName(e.target.value)}
         />
         <MacroInputs
@@ -78,9 +95,15 @@ export function AddEntryForm({ date, proteinOnly, onOpenSaved }: Props) {
           caloriesRef={caloriesRef}
           onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
         />
-        <button type="submit" className="btn btn-primary btn-block">
-          Add
-        </button>
+        <div className={styles.footer}>
+          <label className={styles.check}>
+            <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
+            Also save to Saved foods
+          </label>
+          <button type="submit" className={`btn btn-primary ${styles.addBtn}`}>
+            Add
+          </button>
+        </div>
       </form>
     </section>
   );
