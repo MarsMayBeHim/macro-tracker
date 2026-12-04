@@ -56,3 +56,12 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Export on iPhone uses the share sheet** (→ "Save to Files"), because a blob download inside an installed iOS web app opens a dead-end preview. Android/desktop use a normal download. `lastBackupDate` is only updated when the share isn't cancelled.
 - **`navigator.storage.persist()`** is requested on every launch (a no-op once granted) and can be retried from Settings. Safari mostly grants it to Home Screen apps, Chrome to installed/engaged sites.
 - **Backup reminder**: an amber note in Settings plus a small dot on the Settings tab once it's been >7 days (or never), but only if there's data to lose. The device keeps its own `lastBackupDate` when restoring a backup.
+
+## Phase 7 — PWA
+- **`registerType: 'prompt'`** instead of auto-update: an update shows a "New version available · Reload" toast instead of reloading on its own, which could wipe a half-typed entry. Side effect: on the very first visit the SW takes control from the next load on (no `clientsClaim`), which is fine.
+- **Everything is precached** (~870 KB, including the Recharts chunk), so every tab works offline after the first load. No runtime caching is needed: there are no API calls.
+- **Status bar style `default`** (not `black-translucent`): translucent forces white status-bar text, which is unreadable on the light theme. `default` follows the system appearance, matching the app's default theme. Safe-area padding is still applied via `env(safe-area-inset-*)` with `viewport-fit=cover`.
+- **`theme-color` matches the app background** (light `#f4f5f7`, dark `#0e1013` via media queries), so the browser chrome blends in rather than showing a teal bar.
+- **Icons**: a teal tile with a "progress ring" mark. `icon.svg` (rounded) is the favicon and the Android `any` icon. `icon-maskable.svg` is full-bleed with the art inside the 80% safe zone, used for maskable *and* the Apple touch icon (iOS adds its own rounding and dislikes transparency). `npm run icons` regenerates the PNGs with sharp.
+- **Base path guard**: `vite.config.ts` throws if `BASE_PATH` isn't like `/` or `/repo/`, because Git Bash silently rewrites `/repo/` into a Windows path (`MSYS_NO_PATHCONV=1` fixes it).
+- `start_url`, `scope` and `id` all equal the base path, so the installed app's identity survives future manifest tweaks.

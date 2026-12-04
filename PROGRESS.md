@@ -8,7 +8,7 @@
 | 4. Saved foods | ✅ done |
 | 5. History + charts | ✅ done |
 | 6. Backup | ✅ done |
-| 7. PWA | ⏳ |
+| 7. PWA | ✅ done |
 | 8. Polish + docs | ⏳ |
 
 ## Phase 1
@@ -47,5 +47,11 @@
 - Persistent storage requested at startup; status + usage + retry in Settings. Last-backup display, 7-day reminder note and tab badge.
 - Tests: backup creation/filename, validation (good file, junk, newer version, field errors, duplicates, caps, defaults), merge/replace planning, reminder logic, full export→JSON→import round trip on fake-indexeddb.
 - Manually verified import confirm (merge + replace summaries) and the invalid-file error list in the browser. Export download wasn't clicked (it would write to your Downloads); it's covered by tests.
+
+## Phase 7
+- Manifest (name/short_name/colors/standalone/start_url/scope/id/icons incl. maskable), Workbox SW precaching all assets, update-available toast, offline-ready toast.
+- iOS: apple-mobile-web-app-* meta, apple-touch-icon 180, viewport-fit=cover + safe-area insets, 16px inputs.
+- Icons generated from SVG via `npm run icons` (192, 512, maskable 512, apple 180, favicon 32).
+- Verified: production build served by `vite preview` → SW active and controlling, 14 assets precached; stopped the server and reloaded → app (incl. History chunk) loads fully offline. Subpath build (`/macro-tracker/`) checked: all URLs, start_url and scope correct.
 ## Known issues
 - `npm audit`: 4 moderate, build-time only (see DECISIONS.md).

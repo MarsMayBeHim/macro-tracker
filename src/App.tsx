@@ -1,6 +1,7 @@
 import type { Settings } from './domain/types';
 import { AppShell } from './app/AppShell';
 import { AppStateProvider } from './app/AppStateContext';
+import { UpdatePrompt } from './app/UpdatePrompt';
 import { WelcomeDialog } from './app/WelcomeDialog';
 import { useThemeEffect } from './app/useThemeEffect';
 import { ToastProvider } from './components/Toast';
@@ -13,6 +14,7 @@ function ThemedApp() {
     <>
       <AppShell />
       <WelcomeDialog />
+      <UpdatePrompt />
     </>
   );
 }

@@ -5,7 +5,7 @@ export interface ToastOptions {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
-  /** ms, default 5000 */
+  /** ms, default 5000; 0 keeps it open until replaced or acted on */
   duration?: number;
 }
 
@@ -34,7 +34,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     counter.current += 1;
     setToast({ ...opts, key: counter.current });
-    timer.current = window.setTimeout(() => setToast(null), opts.duration ?? 5000);
+    const duration = opts.duration ?? 5000;
+    // duration 0 = stays until acted on or replaced.
+    if (duration > 0) timer.current = window.setTimeout(() => setToast(null), duration);
   }, []);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
