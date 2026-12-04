@@ -1,7 +1,9 @@
 # Good morning ☀️
 
-All 8 phases are done, with one commit per phase. `npm run build`, `npm test` (67 tests) and the type checker all
-pass. Nothing is deployed yet; DEPLOY.md has the steps (about 5 minutes on GitHub Pages).
+All 8 phases are done, with one commit per phase. `npm run build`, `npm test` (68 tests) and the type checker all pass.
+
+**It's live: https://marsmaybehim.github.io/macro-tracker/** (code: https://github.com/MarsMayBeHim/macro-tracker). Every push to `main` tests and
+redeploys it automatically.
 
 ## What was built
 
@@ -53,9 +55,9 @@ Open <http://localhost:4173>. Other commands: `npm test`, `npm run typecheck`, `
 That's plain http, so install/offline/persistent storage won't work there; it's fine for checking the layout and keypad.
 For the real thing, deploy first (DEPLOY.md).
 
-## Test these on your iPhone first (after deploying)
+## Test these on your iPhone first
 
-1. **Install**: Safari → Share → Add to Home Screen. Is the icon right? Does it open full-screen? Does the layout clear the **notch and home indicator**?
+1. **Install**: open https://marsmaybehim.github.io/macro-tracker/ in Safari → Share → Add to Home Screen. Is the icon right? Does it open full-screen? Does the layout clear the **notch and home indicator**?
 2. **First run**: the welcome sheet appears; set your goals.
 3. **Logging speed**: type calories → Add. Does the **decimal keypad** show? After Add, does the **keyboard stay up** with the cursor in Calories? (This is the iOS behavior I'm least sure about; it's handled but untested on a device.)
 4. **Date picker**: tapping the calendar icon should open the iOS date wheel.
@@ -81,18 +83,13 @@ Your friend on Android: Chrome → ⋮ → **Install app**, then steps 2–7.
 
 ## Housekeeping
 
-- **Git author**: commits use a neutral repo-local identity (`Macro Tracker Dev <dev@localhost>`), because git had
-  none configured and I didn't want to put your email into a repo you might make public. To re-author everything as you
-  *before* pushing:
-
-  ```powershell
-  git config user.name "Your Name"; git config user.email "you@example.com"
-  ```
-
-  ```powershell
-  git rebase --root --exec "git commit --amend --no-edit --reset-author"
-  ```
-
-- The repo has no remote and nothing was pushed.
+- **Git author**: all commits are authored as **MarsMayBeHim** with your private GitHub noreply address
+  (`170868452+MarsMayBeHim@users.noreply.github.com`), set as this repo's local git identity, so no real email is public.
+  The pre-rewrite history is kept locally only, as the tag `backup-before-reauthor`; delete it with
+  `git tag -d backup-before-reauthor` once you're happy.
+- **GitHub CLI** was installed portably to `%LOCALAPPDATA%\Programs\gh` and is signed in as MarsMayBeHim (token in the
+  Windows credential manager). I didn't change your global git config; to push from a terminal, either install gh
+  properly (`winget install GitHub.cli`, then `gh auth setup-git`) or sign in when git prompts.
+  Sign out any time with `& "$env:LOCALAPPDATA\Programs\gh\bin\gh.exe" auth logout`.
 - `npm audit` shows 4 moderate warnings in build-time-only dependencies (see DECISIONS.md, Phase 1).
 - `.claude/launch.json` (dev-server config for my preview browser) is git-ignored; delete it if you like.

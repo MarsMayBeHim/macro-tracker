@@ -1,5 +1,9 @@
 # Deploying Macro Tracker
 
+> **Status: deployed** to GitHub Pages at **https://marsmaybehim.github.io/macro-tracker/**
+> (repo: https://github.com/MarsMayBeHim/macro-tracker). Every push to `main` runs the tests, rebuilds and redeploys
+> automatically. You only need the sections below to set it up somewhere else, or for the phone install steps.
+
 The app is a static site (HTML/JS/CSS + service worker), so any static host works. It **must be served over
 HTTPS**: service workers, install-to-home-screen and persistent storage only work on HTTPS (or `localhost`).
 

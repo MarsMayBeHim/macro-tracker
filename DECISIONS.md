@@ -71,3 +71,11 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Number fields select their contents on focus**: editing a goal or an entry is "tap, type" instead of "tap, delete, type".
 - **GitHub Pages workflow included** (`.github/workflows/deploy.yml`): it runs tests, derives `BASE_PATH` from the repo name, and deploys. Nothing runs until you push to GitHub and enable Pages.
 - **Status-bar caveat accepted**: with a manual theme override that differs from the iPhone's system appearance, the iOS status bar won't match. Fixing it needs `black-translucent` plus a custom header behind the status bar, which isn't worth the complexity for v1.
+
+## Follow-up — Deploy
+- **GitHub Pages, public repo** (your choice), deployed by the included Actions workflow; Pages enabled through the API with source "GitHub Actions".
+- **History rewritten before the first push**: authored as your GitHub noreply identity, and `.claude/launch.json` (which contained a local Windows path) removed from all commits. Code is byte-identical to before the rewrite.
+- **No global config changes**: pushes used gh as a one-off credential helper (`git -c credential.helper=…`) rather than `gh auth setup-git`, which would edit your global `.gitconfig`.
+- **Workflow actions bumped** to checkout v7 / setup-node v7 / upload-pages-artifact v5 / deploy-pages v5, after the first run warned that the v4 actions target the deprecated Node 20 runtime.
+- **Erase all data** added (the earlier known limitation), behind a confirmation sheet that states exact counts. It resets settings too, so the first-run prompt reappears.
+- **`theme-color` follows a manual theme override**: both scheme-specific meta tags get the chosen theme's background. iOS ignores this for the status bar, so that cosmetic caveat remains there only.
