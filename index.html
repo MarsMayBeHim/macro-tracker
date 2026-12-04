@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Macro Tracker</title>
+    <script>
+      // Apply a saved light/dark override before first paint (source of truth is IndexedDB).
+      try {
+        var t = localStorage.getItem('mt-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

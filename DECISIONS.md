@@ -10,3 +10,16 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **CSS Modules + one small global `controls.css`**: buttons/inputs/cards are used everywhere, so they're global primitives. Everything component-specific is a module.
 - **Dark theme tokens are duplicated** in `@media (prefers-color-scheme: dark)` and `[data-theme='dark']`: that's the only plain-CSS way to support "follow system" plus a manual override without JS-generated styles.
 - **`npm audit` shows 4 moderate warnings** in `workbox-build`'s glob/minimatch. These are build-time only and never ship to the browser. The only "fix" is downgrading vite-plugin-pwa, so I left it.
+
+## Phase 2 — Data layer & settings
+- **Dexie over idb**: slightly bigger, but `useLiveQuery` makes every screen reactive to DB writes (add on Saved → Today updates) without a state-management layer, and `db.version(n).upgrade()` gives migrations.
+- **String UUIDs, not auto-increment IDs**: backups from two devices can be merged without ID collisions.
+- **Settings are a single row** (`id: 'settings'`) in their own table, loaded *before* first render so the first-run prompt never flashes for returning users.
+- **Added `onboarded` to Settings** (not in your model) to track whether the first-run prompt was answered.
+- **Numeric fields are `type="text" inputmode="decimal"`**, not `type="number"`: same keypad, but accepts `12,5` (iOS shows a comma on the decimal keypad in many locales) and doesn't silently swallow invalid input. Values are stored rounded to 1 decimal.
+- **Limits**: per entry 5000 cal / 500 g protein / 1000 g carbs / 500 g fat. Goals: 500–10000 cal, macros 0–1000+ g.
+- **Meal by time of day**: 04–10 breakfast, 11–15 lunch, 16–20 dinner, otherwise snack.
+- **No future days**: day navigation stops at today (logging ahead is rare, and it keeps History stats honest).
+- **Theme mirror in localStorage**: IndexedDB is async, so a tiny inline script reads a cached copy of the theme to avoid a light→dark flash on launch. IndexedDB stays the source of truth.
+- **Midnight rollover**: if the app stays open past midnight and you were viewing "today", it moves to the new day when the app regains focus.
+- **Tests run with `TZ=America/New_York`** (set in `vite.config.ts`) so the DST/local-date tests mean the same thing on every machine.

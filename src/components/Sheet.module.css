@@ -1,0 +1,75 @@
+.dialog {
+  width: 100%;
+  max-width: var(--content-max);
+  max-height: calc(100dvh - var(--safe-top) - 24px);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  animation: sheet-up 0.26s var(--ease);
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+  animation: fade-in 0.2s ease;
+}
+
+.inner {
+  padding: 8px calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(16px + var(--safe-left));
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  margin: 0 -4px 8px 0;
+  background: var(--surface);
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+@media (min-width: 640px) {
+  .dialog {
+    margin: auto;
+    border-radius: var(--radius-lg);
+    max-width: 480px;
+  }
+  .dialog[open] {
+    animation: pop-in 0.2s var(--ease);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

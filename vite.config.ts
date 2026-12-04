@@ -8,6 +8,9 @@ import react from '@vitejs/plugin-react';
  * '/<repo-name>/' for GitHub Pages project sites.
  * Can be overridden at build time: BASE_PATH=/macro-tracker/ npm run build
  */
+// Tests run in a fixed timezone with DST so local-date logic is exercised deterministically.
+if (process.env.VITEST) process.env.TZ = 'America/New_York';
+
 const BASE_PATH = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
