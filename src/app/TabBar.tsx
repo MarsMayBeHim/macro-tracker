@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { HistoryIcon, SavedIcon, SettingsIcon, TodayIcon } from '../components/icons';
 import { TABS, TAB_LABELS, type Tab } from './routes';
+import { useBackupStatus } from '../db/useBackupStatus';
 import styles from './TabBar.module.css';
 
 const ICONS: Record<Tab, ComponentType<{ size?: number }>> = {
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function TabBar({ active, onSelect }: Props) {
+  const backupDue = useBackupStatus().due;
   return (
     <nav className={styles.bar} aria-label="Main">
       <ul className={styles.list}>
@@ -33,7 +35,12 @@ export function TabBar({ active, onSelect }: Props) {
                   onSelect(tab);
                 }}
               >
-                <Icon size={24} />
+                <span className={styles.iconWrap}>
+                  <Icon size={24} />
+                  {tab === 'settings' && backupDue && (
+                    <span className={styles.badge} role="img" aria-label="Backup reminder" />
+                  )}
+                </span>
                 <span className={styles.label}>{TAB_LABELS[tab]}</span>
               </a>
             </li>

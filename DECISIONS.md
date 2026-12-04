@@ -48,3 +48,11 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Chart colors were validated** (light #0d9488/#2f5fd0, dark #12a99a/#6b93f5) for contrast, chroma and color-blind separation. Over-goal and goal-hit cues always come with a text/icon equivalent.
 - **All entries are loaded once for History**: years of data is a few thousand small rows, so it's fast. An index-only aggregate isn't worth the complexity yet.
 - **Recharts is code-split** into the History chunk (~122 kB gz) so Today loads fast; the service worker precaches it for offline use.
+
+## Phase 6 — Backup
+- **Backup format**: `{ app: 'macro-tracker', schemaVersion, exportedAt, settings, entries, savedFoods }`, pretty-printed JSON named `macro-tracker-backup-YYYY-MM-DD.json` (local date). The `app` marker rejects random JSON; files from a *newer* schema are refused with a clear message; older ones would be migrated in `validateBackup`.
+- **Validation is hand-written** (no zod). ~150 lines, zero bundle cost, path-level messages like `entries[3].calories: must be a number ≥ 0`, capped at 8 errors. Unknown fields are dropped; optional fields get defaults.
+- **Merge never overwrites local data**: it only adds records whose id isn't on the device, and keeps local settings. Merging an old backup therefore can't roll back edits. **Replace** wipes and restores everything, settings included, inside one transaction (all or nothing), behind a red confirm button that states exactly what will be deleted.
+- **Export on iPhone uses the share sheet** (→ "Save to Files"), because a blob download inside an installed iOS web app opens a dead-end preview. Android/desktop use a normal download. `lastBackupDate` is only updated when the share isn't cancelled.
+- **`navigator.storage.persist()`** is requested on every launch (a no-op once granted) and can be retried from Settings. Safari mostly grants it to Home Screen apps, Chrome to installed/engaged sites.
+- **Backup reminder**: an amber note in Settings plus a small dot on the Settings tab once it's been >7 days (or never), but only if there's data to lose. The device keeps its own `lastBackupDate` when restoring a backup.

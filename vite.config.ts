@@ -15,6 +15,9 @@ const BASE_PATH = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
   base: BASE_PATH,
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '1.0.0'),
+  },
   plugins: [react()],
   test: {
     environment: 'node',

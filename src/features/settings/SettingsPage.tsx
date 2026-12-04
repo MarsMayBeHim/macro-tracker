@@ -3,7 +3,9 @@ import { useToast } from '../../components/Toast';
 import { useSettings } from '../../db/SettingsContext';
 import { updateSettings } from '../../db/settingsRepo';
 import type { ThemePref } from '../../domain/types';
+import { BackupSection } from './BackupSection';
 import { GoalsForm } from './GoalsForm';
+import { StorageSection } from './StorageSection';
 import styles from './SettingsPage.module.css';
 
 const THEME_OPTIONS = [
@@ -54,6 +56,13 @@ export default function SettingsPage() {
           onChange={(theme) => void updateSettings({ theme })}
         />
       </section>
+
+      <BackupSection />
+      <StorageSection />
+
+      <p className={styles.about}>
+        Macro Tracker v{__APP_VERSION__} · Works offline · No account, no tracking: your data never leaves this device.
+      </p>
     </div>
   );
 }

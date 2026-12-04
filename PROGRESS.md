@@ -7,7 +7,7 @@
 | 3. Logging + Today dashboard | ✅ done |
 | 4. Saved foods | ✅ done |
 | 5. History + charts | ✅ done |
-| 6. Backup | ⏳ |
+| 6. Backup | ✅ done |
 | 7. PWA | ⏳ |
 | 8. Polish + docs | ⏳ |
 
@@ -41,5 +41,11 @@
 - History tab: 7/30-day toggle, stat tiles (avg calories, avg protein, protein-goal days), calorie and protein bar charts with goal lines + tooltips, logged-days list (tap → open day on Today), empty state.
 - Tests: series building (gaps for unlogged days), stats over logged days, nice axis ticks.
 - Manually verified with ~20 seeded days at 375px in dark mode.
+
+## Phase 6
+- Export (share sheet on iOS, download elsewhere), import with validation → confirm sheet with Merge/Replace summary → atomic apply.
+- Persistent storage requested at startup; status + usage + retry in Settings. Last-backup display, 7-day reminder note and tab badge.
+- Tests: backup creation/filename, validation (good file, junk, newer version, field errors, duplicates, caps, defaults), merge/replace planning, reminder logic, full export→JSON→import round trip on fake-indexeddb.
+- Manually verified import confirm (merge + replace summaries) and the invalid-file error list in the browser. Export download wasn't clicked (it would write to your Downloads); it's covered by tests.
 ## Known issues
 - `npm audit`: 4 moderate, build-time only (see DECISIONS.md).
