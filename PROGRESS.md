@@ -17,6 +17,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | Follow-up: accounts & sync (Supabase) | ✅ live |
 | Follow-up: password reset fix | ✅ live |
 | Follow-up: AI "Describe it" estimates | ✅ live |
+| Follow-up: AI photo estimates | ✅ built; needs the function redeployed |
 
 ## What's done
 
@@ -83,10 +84,14 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Per-user daily limit (`ai_usage` + `use_ai_quota()`, only changeable through the function), sign-in checked inside the function, CORS limited to the app's origins.
 - Verified in the browser with the network request stubbed (form fill, note, Add, daily-limit and not-deployed messages); deployed function checked from outside (CORS, sign-in check, quota RPC locked down); confirmed working on your phone against real Gemini.
 
+### Follow-up: AI photo estimates
+- Camera button beside the describe box → photo shrunk to 1024px JPEG on the device → same `estimate-macros` function (now accepts `image`, with type, size and base64 checks) → Gemini → same review flow. Typed text is sent as details.
+- Verified in the browser with the request stubbed: a 3000×2000 photo goes out as a 1024×683 JPEG, the form fills, details are sent, the thumbnail and "Looking at your photo…" show while waiting, and a not-yet-updated function gives a clear message. Not yet tried with real Gemini: needs the function redeployed.
+
 ## What's tested
 
-**Automated: 105 Vitest tests, all passing**
-- AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`)
+**Automated: 108 Vitest tests, all passing**
+- AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`); photo resize sizing (`shrinkImage.test.ts`)
 - Sync engine with two simulated devices and an in-memory server: data moves between devices, edits/deletes propagate, pending local edits win, erase-all propagates, first-sign-in linking (pre-account data uploaded, account settings win, defaults never uploaded), failed push keeps the queue, an edit during a push isn't lost, paging + cursor, malformed records skipped, account switch and sign-out clear the device without queuing deletes (`syncEngine.test.ts`)
 - Outbox: queued once per row, increasing stamps, multi-table transactions, `clear()`, silent writes, rollback with the transaction (`outbox.test.ts`)
 - Goal calculator: BMR formula, activity/goal factors, protein cap, calorie floor, unit conversion, form parsing, unit switching, profile sanitizing (`goalCalculator.test.ts`)

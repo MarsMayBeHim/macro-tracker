@@ -59,6 +59,7 @@ describe('estimateErrorMessage', () => {
   it('explains each server error', () => {
     expect(estimateErrorMessage('daily_limit', 50)).toBe("You've used today's 50 AI estimates. They reset tomorrow.");
     expect(estimateErrorMessage('not_food')).toMatch(/doesn't look like food/);
+    expect(estimateErrorMessage('bad_image')).toMatch(/Couldn't use that photo/);
     expect(estimateErrorMessage(undefined)).toMatch(/enter the numbers yourself/);
   });
 });

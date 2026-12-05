@@ -26,7 +26,7 @@ export function WelcomeDialog() {
       {step.name === 'profile' ? (
         <>
           <p className={styles.intro}>
-            Tell me a bit about you and I'll suggest daily goals. Everything stays on this device; no account needed.
+            Tell me a bit about you and I'll suggest daily goals. They're saved to your account, so they follow you to any device.
           </p>
           <ProfileForm
             initial={step.draft ?? settings.profile}

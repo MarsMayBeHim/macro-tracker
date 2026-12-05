@@ -81,10 +81,11 @@ A build without them shows an "Accounts aren't set up" screen instead of the app
 
 ---
 
-# AI estimates ("Describe it")
+# AI estimates ("Describe it" and photos)
 
-The add form has a **Describe it** box: type "2 eggs and a slice of toast" and the AI fills in the calories and macros
-for you to check before tapping Add. It runs on Google's free Gemini API through a small Supabase Edge Function, which
+The add form has a **Describe it** box: type "2 eggs and a slice of toast", or tap the **camera** button and photograph
+your plate, and the AI fills in the calories and macros for you to check before tapping Add. Anything typed in the box
+before taking the photo is sent along as details ("large bowl", "no dressing"). It runs on Google's free Gemini API through a small Supabase Edge Function, which
 keeps the Gemini key secret and allows each signed-in user 50 estimates a day.
 
 Until it's set up, the box just says it couldn't get an estimate. The rest of the app works as before.
@@ -101,7 +102,7 @@ It's safe to re-run; this adds the `ai_usage` table that counts estimates per us
 3. Copy the key. Don't paste it anywhere except step 3. **Don't send it to me.**
 
 Free-tier note: Google may use what's sent on the free tier to improve its products. Here that's only the food
-descriptions people type.
+descriptions people type and the food photos they take (shrunk, with location data removed).
 
 ## 3. Store the key in Supabase
 
@@ -135,3 +136,10 @@ npx supabase functions deploy estimate-macros --project-ref xvzyxcwapiddyipkwcdo
 ```
 
 Then tell me it's deployed and I'll check it responds.
+
+## Updating the function
+
+When the function's code changes (photo estimates were added after the first version), deploy it again the same way:
+**Edge Functions → estimate-macros → Code**, replace everything with the new
+[`index.ts`](supabase/functions/estimate-macros/index.ts), **Deploy**. Check that "Enforce JWT verification" is still
+off. Or re-run the `npx supabase functions deploy …` command above. Secrets and the daily counter are kept.

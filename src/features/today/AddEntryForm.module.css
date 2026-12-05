@@ -73,6 +73,28 @@
   color: var(--brand);
 }
 
+.photoBtn {
+  flex: none;
+  width: var(--tap);
+  padding: 0;
+  color: var(--brand);
+}
+
+.photoStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.photoThumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .aiNote {
   display: flex;
   flex-direction: column;

@@ -63,6 +63,11 @@ export function estimateErrorMessage(code: string | undefined, limit?: number): 
       return "That doesn't look like food. Describe what you ate, e.g. “2 eggs and toast”.";
     case 'daily_limit':
       return `You've used today's ${limit ?? ''} AI estimates. They reset tomorrow.`.replace('  ', ' ');
+    case 'bad_image':
+    case 'photo_read':
+      return "Couldn't use that photo. Try another, or describe the food instead.";
+    case 'photo_unsupported':
+      return 'Photo estimates need the latest estimate-macros function. Describe the food for now.';
     case 'bad_description':
       return 'Describe the food in a few words (up to 300 characters).';
     case 'not_configured':
