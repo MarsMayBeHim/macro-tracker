@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
 import { NumberField } from './fields';
+import { useSettings } from '../db/SettingsContext';
 import {
-  MACRO_KEYS,
+  visibleMacroKeys,
   MACRO_LABELS,
   MACRO_UNITS,
   type MacroErrors,
@@ -20,10 +21,12 @@ interface Props {
   layout?: 'row' | 'grid';
 }
 
-/** Calories / protein / carbs / fat inputs. Carbs and fat are hidden in protein-only mode. */
+/** Calories / protein / carbs / fat (+ fiber / sugar) inputs. Only calories and protein show in protein-only mode. */
 export function MacroInputs({ form, errors, onChange, proteinOnly, caloriesRef, layout = 'grid' }: Props) {
-  const keys = MACRO_KEYS.filter((k) => !proteinOnly || k === 'calories' || k === 'protein');
-  const cols = layout === 'row' ? keys.length : 2;
+  const { trackFiberSugar } = useSettings();
+  const keys = visibleMacroKeys({ proteinOnly, fiberSugar: trackFiberSugar });
+  // Row layout: at most 4 per row, so fiber and sugar wrap under carbs and fat.
+  const cols = layout === 'row' ? Math.min(keys.length, 4) : 2;
   return (
     <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {keys.map((key, i) => (

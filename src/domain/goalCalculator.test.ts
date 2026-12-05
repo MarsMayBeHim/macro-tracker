@@ -36,7 +36,7 @@ describe('calculateGoals', () => {
     expect(calculateGoals(man)).toEqual({
       bmr: 1780,
       tdee: 2759,
-      goals: { calories: 2760, protein: 128, carbs: 389, fat: 77 },
+      goals: { calories: 2760, protein: 128, carbs: 389, fat: 77, fiber: 39, sugar: 69 },
       floored: false,
     });
   });
@@ -44,7 +44,7 @@ describe('calculateGoals', () => {
   it('applies a deficit to lose and caps protein at 35% of calories', () => {
     const res = calculateGoals({ ...man, sex: 'female', age: 25, heightCm: 165, weightKg: 60, activity: 'sedentary', goal: 'lose' });
     // TDEE 1614 × 0.8 = 1291 → 1290; protein 2 g/kg = 120 capped to 0.35 × 1290 / 4 = 113
-    expect(res.goals).toEqual({ calories: 1290, protein: 113, carbs: 129, fat: 36 });
+    expect(res.goals).toEqual({ calories: 1290, protein: 113, carbs: 129, fat: 36, fiber: 18, sugar: 32 });
     expect(res.floored).toBe(false);
   });
 

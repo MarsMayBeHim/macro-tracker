@@ -11,6 +11,8 @@ export function scaleMacros(m: Macros, multiplier: number): Macros {
     protein: round1(m.protein * multiplier),
     carbs: round1(m.carbs * multiplier),
     fat: round1(m.fat * multiplier),
+    fiber: round1((m.fiber ?? 0) * multiplier),
+    sugar: round1((m.sugar ?? 0) * multiplier),
   };
 }
 
@@ -70,6 +72,8 @@ export function findDuplicate(foods: readonly SavedFood[], name: string, m: Macr
       f.calories === m.calories &&
       f.protein === m.protein &&
       f.carbs === m.carbs &&
-      f.fat === m.fat,
+      f.fat === m.fat &&
+      (f.fiber ?? 0) === (m.fiber ?? 0) &&
+      (f.sugar ?? 0) === (m.sugar ?? 0),
   );
 }

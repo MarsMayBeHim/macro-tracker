@@ -82,7 +82,11 @@ export function calculateGoals(p: Profile): Calculation {
   const fat = Math.round((FAT_SHARE * calories) / 9);
   const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
 
-  return { bmr: Math.round(bmr), tdee: Math.round(tdee), goals: { calories, protein, carbs, fat }, floored };
+  // Rules of thumb from dietary guidelines: fiber 14 g per 1,000 cal, sugar at most 10% of calories.
+  const fiber = Math.round((14 * calories) / 1000);
+  const sugar = Math.round((0.1 * calories) / 4);
+
+  return { bmr: Math.round(bmr), tdee: Math.round(tdee), goals: { calories, protein, carbs, fat, fiber, sugar }, floored };
 }
 
 // ---- Units ----

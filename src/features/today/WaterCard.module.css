@@ -1,0 +1,95 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.drop {
+  color: var(--water);
+}
+
+.hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.value {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.goal {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  transition:
+    transform 0.5s var(--ease),
+    background-color 0.3s;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.add {
+  flex: 1;
+  gap: 4px;
+  padding: 0 8px;
+  color: var(--water);
+  white-space: nowrap;
+}
+
+.other {
+  padding: 0 10px;
+}
+
+.remove {
+  flex: none;
+  width: var(--tap);
+  padding: 0;
+}
+
+.customForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

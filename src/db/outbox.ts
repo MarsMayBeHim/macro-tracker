@@ -12,7 +12,7 @@ import type { DBCore, DBCoreMutateRequest, DBCoreMutateResponse, DBCoreTable, Mi
  * Writes that come *from* the server are made inside `silently(...)` and aren't queued.
  */
 
-export const SYNCED_TABLES = ['entries', 'savedFoods', 'settings'] as const;
+export const SYNCED_TABLES = ['entries', 'savedFoods', 'settings', 'water'] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
 export interface OutboxItem {

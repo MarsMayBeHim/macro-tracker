@@ -37,6 +37,9 @@
   --protein: #2f5fd0;
   --carbs: #b45309;
   --fat: #be185d;
+  --water: #0369a1;
+  --fiber: #4d7c0f;
+  --sugar: #7c3aed;
 
   --success: #15803d;
   --success-soft: #dcfce7;
@@ -69,6 +72,9 @@
     --protein: #7aa2ff;
     --carbs: #f5b04a;
     --fat: #f472b6;
+    --water: #38bdf8;
+    --fiber: #a3e635;
+    --sugar: #c4b5fd;
     --success: #4ade80;
     --success-soft: #133222;
     --over: #f5b04a;
@@ -100,6 +106,9 @@
   --protein: #7aa2ff;
   --carbs: #f5b04a;
   --fat: #f472b6;
+  --water: #38bdf8;
+  --fiber: #a3e635;
+  --sugar: #c4b5fd;
   --success: #4ade80;
   --success-soft: #133222;
   --over: #f5b04a;

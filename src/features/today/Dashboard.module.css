@@ -155,6 +155,12 @@
     background-color 0.3s;
 }
 
+.carry {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
 @keyframes pop {
   from {
     transform: scale(0.8);

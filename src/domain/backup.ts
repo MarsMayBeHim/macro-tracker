@@ -1,7 +1,8 @@
-import { BACKUP_REMINDER_DAYS, DEFAULT_SETTINGS, ENTRY_LIMITS, GOAL_LIMITS, SCHEMA_VERSION } from './constants';
+import { BACKUP_REMINDER_DAYS, DEFAULT_SETTINGS, ENTRY_LIMITS, GOAL_LIMITS, SCHEMA_VERSION, WATER_LIMITS } from './constants';
 import { isValidDateKey, toDateKey } from './dates';
+import type { CarryOverMode } from './carryOver';
 import { sanitizeProfile } from './goalCalculator';
-import { MEALS, type Entry, type Meal, type SavedFood, type Settings, type ThemePref } from './types';
+import { MEALS, type Entry, type Meal, type SavedFood, type Settings, type ThemePref, type WaterLog, type WaterUnit } from './types';
 
 export const BACKUP_APP_ID = 'macro-tracker';
 
@@ -12,10 +13,12 @@ export interface BackupFile {
   settings: Omit<Settings, 'id'>;
   entries: Entry[];
   savedFoods: SavedFood[];
+  /** Added after format 1 existed; older backups don't have it (read as empty). */
+  water: WaterLog[];
 }
 
 export function createBackup(
-  data: { settings: Settings; entries: Entry[]; savedFoods: SavedFood[] },
+  data: { settings: Settings; entries: Entry[]; savedFoods: SavedFood[]; water: WaterLog[] },
   now: Date = new Date(),
 ): BackupFile {
   const { id: _id, ...settings } = data.settings;
@@ -26,6 +29,7 @@ export function createBackup(
     settings,
     entries: data.entries,
     savedFoods: data.savedFoods,
+    water: data.water,
   };
 }
 
@@ -100,7 +104,17 @@ function validateEntry(c: Collector, raw: unknown, path: string): Entry | null {
     protein: amount(c, raw, 'protein', path, ENTRY_LIMITS.protein),
     carbs: amount(c, raw, 'carbs', path, ENTRY_LIMITS.carbs),
     fat: amount(c, raw, 'fat', path, ENTRY_LIMITS.fat),
+    ...fiberSugar(c, raw, path),
   };
+}
+
+/** Fiber and sugar were added later: absent is fine (counts as 0), present must be valid. */
+function fiberSugar(c: Collector, raw: Obj, path: string): { fiber?: number; sugar?: number } {
+  const out: { fiber?: number; sugar?: number } = {};
+  for (const key of ['fiber', 'sugar'] as const) {
+    if (raw[key] !== undefined) out[key] = amount(c, raw, key, path, ENTRY_LIMITS[key]);
+  }
+  return out;
 }
 
 function validateSavedFood(c: Collector, raw: unknown, path: string): SavedFood | null {
@@ -123,13 +137,34 @@ function validateSavedFood(c: Collector, raw: unknown, path: string): SavedFood 
     protein: amount(c, raw, 'protein', path, ENTRY_LIMITS.protein),
     carbs: amount(c, raw, 'carbs', path, ENTRY_LIMITS.carbs),
     fat: amount(c, raw, 'fat', path, ENTRY_LIMITS.fat),
+    ...fiberSugar(c, raw, path),
     timesUsed: isFiniteNum(timesUsed) ? timesUsed : 0,
     lastUsed: isFiniteNum(lastUsed) ? lastUsed : null,
     createdAt: isFiniteNum(createdAt) ? createdAt : 0,
   };
 }
 
+function validateWater(c: Collector, raw: unknown, path: string): WaterLog | null {
+  if (!isObj(raw)) {
+    c.add(path, 'must be an object');
+    return null;
+  }
+  const date = typeof raw.date === 'string' && isValidDateKey(raw.date) ? raw.date : null;
+  if (!date) c.add(`${path}.date`, 'must be a date like 2026-01-31');
+  if (!isFiniteNum(raw.timestamp)) c.add(`${path}.timestamp`, 'must be a number');
+  const ml = amount(c, raw, 'ml', path, WATER_LIMITS.log);
+  if (ml === 0) c.add(`${path}.ml`, 'must be more than 0');
+  return {
+    id: str(c, raw, 'id', path, { required: true, max: 100 }),
+    date: date ?? '',
+    ml,
+    timestamp: isFiniteNum(raw.timestamp) ? raw.timestamp : 0,
+  };
+}
+
 const THEMES: readonly ThemePref[] = ['system', 'light', 'dark'];
+const WATER_UNITS: readonly WaterUnit[] = ['ml', 'oz'];
+const CARRY_MODES: readonly CarryOverMode[] = ['both', 'under', 'over'];
 
 function validateSettings(c: Collector, raw: unknown): Omit<Settings, 'id'> {
   const base = DEFAULT_SETTINGS;
@@ -143,7 +178,9 @@ function validateSettings(c: Collector, raw: unknown): Omit<Settings, 'id'> {
     c.add('settings.goals', 'must be an object');
   } else {
     goals = { ...base.goals };
-    for (const key of ['calories', 'protein', 'carbs', 'fat'] as const) {
+    for (const key of ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar'] as const) {
+      // Fiber and sugar goals were added later: absent means the default.
+      if ((key === 'fiber' || key === 'sugar') && goalsRaw[key] === undefined) continue;
       const v = goalsRaw[key];
       const { min, max } = GOAL_LIMITS[key];
       if (!isFiniteNum(v) || v < min || v > max) c.add(`settings.goals.${key}`, `must be a number from ${min} to ${max}`);
@@ -161,12 +198,31 @@ function validateSettings(c: Collector, raw: unknown): Omit<Settings, 'id'> {
   // Optional (added after v1 backups existed): absent or null is fine.
   const profile = raw.profile == null ? null : sanitizeProfile(raw.profile);
   if (raw.profile != null && !profile) c.add('settings.profile', 'has invalid body stats');
+  const waterGoal = raw.waterGoal ?? base.waterGoal;
+  if (!isFiniteNum(waterGoal) || waterGoal < WATER_LIMITS.goalMin || waterGoal > WATER_LIMITS.goalMax) {
+    c.add('settings.waterGoal', `must be a number from ${WATER_LIMITS.goalMin} to ${WATER_LIMITS.goalMax}`);
+  }
+  const trackFiberSugar = raw.trackFiberSugar ?? base.trackFiberSugar;
+  if (typeof trackFiberSugar !== 'boolean') c.add('settings.trackFiberSugar', 'must be true or false');
+  const carryOver = raw.carryOver ?? base.carryOver;
+  if (typeof carryOver !== 'boolean') c.add('settings.carryOver', 'must be true or false');
+  const carryOverMode = raw.carryOverMode ?? base.carryOverMode;
+  if (!CARRY_MODES.includes(carryOverMode as CarryOverMode)) {
+    c.add('settings.carryOverMode', `must be one of ${CARRY_MODES.join(', ')}`);
+  }
+  const waterUnit = raw.waterUnit ?? base.waterUnit;
+  if (!WATER_UNITS.includes(waterUnit as WaterUnit)) c.add('settings.waterUnit', `must be one of ${WATER_UNITS.join(', ')}`);
   return {
     goals,
     profile,
     proteinOnlyMode: proteinOnlyMode === true,
     theme: THEMES.includes(theme as ThemePref) ? (theme as ThemePref) : 'system',
     lastBackupDate: typeof lastBackupDate === 'string' ? lastBackupDate : null,
+    waterGoal: isFiniteNum(waterGoal) ? waterGoal : base.waterGoal,
+    waterUnit: WATER_UNITS.includes(waterUnit as WaterUnit) ? (waterUnit as WaterUnit) : base.waterUnit,
+    trackFiberSugar: trackFiberSugar !== false,
+    carryOver: carryOver === true,
+    carryOverMode: CARRY_MODES.includes(carryOverMode as CarryOverMode) ? (carryOverMode as CarryOverMode) : base.carryOverMode,
     // A restored backup comes from someone who already set up the app.
     onboarded: true,
   };
@@ -216,12 +272,13 @@ export function validateBackup(json: unknown): ValidationResult {
   const settings = validateSettings(c, json.settings);
   const entries = validateList(c, json.entries, 'entries', validateEntry);
   const savedFoods = validateList(c, json.savedFoods, 'savedFoods', validateSavedFood);
+  const water = json.water === undefined ? [] : validateList(c, json.water, 'water', validateWater);
 
   if (c.errors.length > 0) return { ok: false, errors: c.errors };
   // Future: migrate older schemaVersions here before returning.
   return {
     ok: true,
-    backup: { app: BACKUP_APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt, settings, entries, savedFoods },
+    backup: { app: BACKUP_APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt, settings, entries, savedFoods, water },
   };
 }
 
@@ -246,6 +303,7 @@ export interface ImportPlan {
   mode: ImportMode;
   entriesToAdd: Entry[];
   foodsToAdd: SavedFood[];
+  waterToAdd: WaterLog[];
   /** Merge: records already on this device (local copy is kept). */
   entriesSkipped: number;
   foodsSkipped: number;
@@ -260,7 +318,7 @@ export interface ImportPlan {
  * so merging an old backup can't roll anything back. Replace swaps everything, settings included.
  */
 export function planImport(
-  current: { entryIds: readonly string[]; foodIds: readonly string[] },
+  current: { entryIds: readonly string[]; foodIds: readonly string[]; waterIds?: readonly string[] },
   backup: BackupFile,
   mode: ImportMode,
 ): ImportPlan {
@@ -269,6 +327,7 @@ export function planImport(
       mode,
       entriesToAdd: backup.entries,
       foodsToAdd: backup.savedFoods,
+      waterToAdd: backup.water,
       entriesSkipped: 0,
       foodsSkipped: 0,
       entriesRemoved: current.entryIds.length,
@@ -280,10 +339,13 @@ export function planImport(
   const foodIds = new Set(current.foodIds);
   const entriesToAdd = backup.entries.filter((e) => !entryIds.has(e.id));
   const foodsToAdd = backup.savedFoods.filter((f) => !foodIds.has(f.id));
+  const waterIds = new Set(current.waterIds ?? []);
+  const waterToAdd = backup.water.filter((w) => !waterIds.has(w.id));
   return {
     mode,
     entriesToAdd,
     foodsToAdd,
+    waterToAdd,
     entriesSkipped: backup.entries.length - entriesToAdd.length,
     foodsSkipped: backup.savedFoods.length - foodsToAdd.length,
     entriesRemoved: 0,
@@ -315,14 +377,15 @@ export function backupStatus(lastBackupDate: string | null, hasData: boolean, no
 // Sync: records pulled from the account go through the same checks as backups.
 // ---------------------------------------------------------------------------
 
-export type RecordKind = 'entry' | 'savedFood' | 'settings';
+export type RecordKind = 'entry' | 'savedFood' | 'settings' | 'water';
 
 /** Validates one synced record's data; returns the cleaned row, or null if it's unusable. */
 export function sanitizeRecord(kind: 'entry', id: string, data: unknown): Entry | null;
 export function sanitizeRecord(kind: 'savedFood', id: string, data: unknown): SavedFood | null;
 export function sanitizeRecord(kind: 'settings', id: string, data: unknown): Settings | null;
-export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | null;
-export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | null {
+export function sanitizeRecord(kind: 'water', id: string, data: unknown): WaterLog | null;
+export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | WaterLog | null;
+export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | WaterLog | null {
   const c = new Collector();
   if (kind === 'settings') {
     if (id !== 'settings') return null;
@@ -332,7 +395,12 @@ export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Ent
     const onboarded = isObj(data) && data.onboarded === false ? false : true;
     return { ...s, onboarded, id: 'settings' };
   }
-  const row = kind === 'entry' ? validateEntry(c, data, kind) : validateSavedFood(c, data, kind);
+  const row =
+    kind === 'entry'
+      ? validateEntry(c, data, kind)
+      : kind === 'water'
+        ? validateWater(c, data, kind)
+        : validateSavedFood(c, data, kind);
   if (!row || c.errors.length > 0 || row.id !== id) return null;
   return row;
 }

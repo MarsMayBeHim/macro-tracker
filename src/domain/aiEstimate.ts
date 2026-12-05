@@ -35,6 +35,11 @@ export function parseEstimate(raw: unknown): EstimateResult {
     const rounded = key === 'calories' ? Math.round(v) : round1(v);
     macros[key] = Math.min(rounded, ENTRY_LIMITS[key]);
   }
+  // Fiber and sugar are optional (an older deployed function doesn't send them): bad or missing → 0.
+  for (const key of ['fiber', 'sugar'] as const) {
+    const v = r[key];
+    macros[key] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.min(round1(v), ENTRY_LIMITS[key]) : 0;
+  }
   if (macros.calories === 0 && macros.protein + macros.carbs + macros.fat > 0) {
     // Keep the entry consistent: derive calories from macros if the model left them out.
     macros.calories = Math.min(Math.round(macros.protein * 4 + macros.carbs * 4 + macros.fat * 9), ENTRY_LIMITS.calories);

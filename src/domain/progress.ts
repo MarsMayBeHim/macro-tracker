@@ -11,6 +11,8 @@ export const GOAL_KIND: Record<MacroKey, GoalKind> = {
   protein: 'minimum',
   carbs: 'limit',
   fat: 'limit',
+  fiber: 'minimum',
+  sugar: 'limit',
 };
 
 export type ProgressStatus = 'under' | 'hit' | 'over';

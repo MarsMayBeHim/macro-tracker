@@ -9,16 +9,16 @@ import {
 } from './savedFoods';
 import type { SavedFood } from './types';
 
-const shake = { calories: 160, protein: 30, carbs: 5, fat: 3 };
+const shake = { calories: 160, protein: 30, carbs: 5, fat: 3, fiber: 1, sugar: 2 };
 
 describe('scaleMacros (serving multiplier)', () => {
   it('is identity at 1×', () => {
     expect(scaleMacros(shake, 1)).toEqual(shake);
   });
   it('scales every macro', () => {
-    expect(scaleMacros(shake, 0.5)).toEqual({ calories: 80, protein: 15, carbs: 2.5, fat: 1.5 });
-    expect(scaleMacros(shake, 1.5)).toEqual({ calories: 240, protein: 45, carbs: 7.5, fat: 4.5 });
-    expect(scaleMacros(shake, 2)).toEqual({ calories: 320, protein: 60, carbs: 10, fat: 6 });
+    expect(scaleMacros(shake, 0.5)).toEqual({ calories: 80, protein: 15, carbs: 2.5, fat: 1.5, fiber: 0.5, sugar: 1 });
+    expect(scaleMacros(shake, 1.5)).toEqual({ calories: 240, protein: 45, carbs: 7.5, fat: 4.5, fiber: 1.5, sugar: 3 });
+    expect(scaleMacros(shake, 2)).toEqual({ calories: 320, protein: 60, carbs: 10, fat: 6, fiber: 2, sugar: 4 });
   });
   it('rounds calories to whole numbers and macros to 0.1 g', () => {
     expect(scaleMacros({ calories: 155, protein: 7.3, carbs: 0.1, fat: 1 }, 0.33)).toEqual({
@@ -26,6 +26,8 @@ describe('scaleMacros (serving multiplier)', () => {
       protein: 2.4,
       carbs: 0,
       fat: 0.3,
+      fiber: 0,
+      sugar: 0,
     });
   });
 });

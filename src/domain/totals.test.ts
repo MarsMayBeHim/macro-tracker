@@ -22,14 +22,15 @@ function entry(partial: Partial<Entry>): Entry {
 
 describe('sumMacros', () => {
   it('returns zeros for no entries', () => {
-    expect(sumMacros([])).toEqual({ calories: 0, protein: 0, carbs: 0, fat: 0 });
+    expect(sumMacros([])).toEqual({ calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 });
   });
   it('adds up every macro and avoids float noise', () => {
     const total = sumMacros([
       entry({ calories: 300, protein: 0.1, carbs: 40, fat: 10 }),
-      entry({ calories: 150.5, protein: 0.2, carbs: 0, fat: 2.5 }),
+      entry({ calories: 150.5, protein: 0.2, carbs: 0, fat: 2.5, fiber: 4.1, sugar: 0.2 }),
     ]);
-    expect(total).toEqual({ calories: 450.5, protein: 0.3, carbs: 40, fat: 12.5 });
+    // The first entry has no fiber/sugar (logged before they existed): counts as 0.
+    expect(total).toEqual({ calories: 450.5, protein: 0.3, carbs: 40, fat: 12.5, fiber: 4.1, sugar: 0.2 });
   });
 });
 
@@ -55,8 +56,8 @@ describe('totalsByDate', () => {
       entry({ date: '2026-06-10', calories: 300, protein: 20 }),
     ]);
     expect(days).toEqual([
-      { date: '2026-06-10', entryCount: 2, calories: 500, protein: 30, carbs: 0, fat: 0 },
-      { date: '2026-06-08', entryCount: 1, calories: 100, protein: 0, carbs: 0, fat: 0 },
+      { date: '2026-06-10', entryCount: 2, calories: 500, protein: 30, carbs: 0, fat: 0, fiber: 0, sugar: 0 },
+      { date: '2026-06-08', entryCount: 1, calories: 100, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 },
     ]);
   });
 });

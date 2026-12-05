@@ -18,6 +18,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | Follow-up: password reset fix | ✅ live |
 | Follow-up: AI "Describe it" estimates | ✅ live |
 | Follow-up: AI photo estimates | ✅ built; needs the function redeployed |
+| Follow-up: water, fiber & sugar, carry-over | ✅ built; water sync needs schema.sql re-run |
 
 ## What's done
 
@@ -88,9 +89,16 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Camera button beside the describe box → photo shrunk to 1024px JPEG on the device → same `estimate-macros` function (now accepts `image`, with type, size and base64 checks) → Gemini → same review flow. Typed text is sent as details.
 - Verified in the browser with the request stubbed: a 3000×2000 photo goes out as a 1024×683 JPEG, the form fills, details are sent, the thumbnail and "Looking at your photo…" show while waiting, and a not-yet-updated function gives a clear message. Not yet tried with real Gemini: needs the function redeployed.
 
+### Follow-up: water, fiber & sugar, carry-over
+- Water card on Today (quick add, custom amount, remove last + Undo), water goal and ml / fl oz in Settings; water syncs (new `water` kind) and is in backups (older backups without it still import).
+- Fiber and sugar inputs, goals (Sugar shown as a limit), dashboard bars, AI estimates (the function now returns them; needs redeploying), and a Settings switch to hide them.
+- Carry-over switch on the Today card, with the mode in Settings.
+- Verified in the browser with old-format data (settings and an entry from before these fields existed): defaults fill in, carry-over from an 1,800 of 2,200 day gives a 2,600 goal with every nutrient listed, "Overage" mode carries nothing for an under day, an entry with fiber 8 / sugar 14 is stored and totalled, water add/remove/Undo/custom amount and the 3,000 ml cap, fl oz display (28 / 68 fl oz), the fiber/sugar switch hides fields, goals and bars, water changes queue for sync. No console errors.
+
 ## What's tested
 
-**Automated: 108 Vitest tests, all passing**
+**Automated: 125 Vitest tests, all passing**
+- Carry-over: both / leftovers / overage modes, unlogged days, no snowballing, the half-goal cap (`carryOver.test.ts`); water units, quick amounts, parsing (`water.test.ts`); water syncing between devices and not blocking other syncs when the server doesn't accept it yet (`syncEngine.test.ts`); water and fiber/sugar in backups (`backup.test.ts`)
 - AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`); photo resize sizing (`shrinkImage.test.ts`)
 - Sync engine with two simulated devices and an in-memory server: data moves between devices, edits/deletes propagate, pending local edits win, erase-all propagates, first-sign-in linking (pre-account data uploaded, account settings win, defaults never uploaded), failed push keeps the queue, an edit during a push isn't lost, paging + cursor, malformed records skipped, account switch and sign-out clear the device without queuing deletes (`syncEngine.test.ts`)
 - Outbox: queued once per row, increasing stamps, multi-table transactions, `clear()`, silent writes, rollback with the transaction (`outbox.test.ts`)
@@ -117,5 +125,6 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 ## Known issues / limitations
 - `npm audit`: 4 moderate advisories in build-time-only Workbox dependencies (glob/minimatch); nothing ships to the browser.
 - iOS status bar follows the *system* theme, so with a manual Dark override on a light-mode iPhone the status bar stays light (Android's bar now matches). Cosmetic.
-- History colors days against your *current* goals (goals aren't stored per day).
+- History colors days against your *current* goals (goals aren't stored per day), without carry-over.
+- History charts don't show water, fiber or sugar yet.
 - Node.js and the GitHub CLI were installed portably (not on PATH); see MORNING.md.

@@ -2,7 +2,7 @@ import { ENTRY_LIMITS, GOAL_LIMITS } from './constants';
 import { round1 } from './numbers';
 import type { Macros } from './types';
 
-export const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat'] as const satisfies readonly (keyof Macros)[];
+export const MACRO_KEYS = ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar'] as const satisfies readonly (keyof Macros)[];
 export type MacroKey = (typeof MACRO_KEYS)[number];
 
 export type MacroForm = Record<MacroKey, string>;
@@ -13,9 +13,18 @@ export const MACRO_LABELS: Record<MacroKey, string> = {
   protein: 'Protein',
   carbs: 'Carbs',
   fat: 'Fat',
+  fiber: 'Fiber',
+  sugar: 'Sugar',
 };
 
-export const MACRO_UNITS: Record<MacroKey, string> = { calories: 'cal', protein: 'g', carbs: 'g', fat: 'g' };
+/** Which nutrient fields show: protein-only mode hides carbs, fat, fiber and sugar; fiber/sugar can be turned off. */
+export function visibleMacroKeys(opts: { proteinOnly: boolean; fiberSugar: boolean }): MacroKey[] {
+  return MACRO_KEYS.filter((k) =>
+    opts.proteinOnly ? k === 'calories' || k === 'protein' : opts.fiberSugar || (k !== 'fiber' && k !== 'sugar'),
+  );
+}
+
+export const MACRO_UNITS: Record<MacroKey, string> = { calories: 'cal', protein: 'g', carbs: 'g', fat: 'g', fiber: 'g', sugar: 'g' };
 
 interface AmountRules {
   required?: boolean;
@@ -82,7 +91,9 @@ export function macrosToForm(m: Macros): MacroForm {
     protein: String(m.protein),
     carbs: String(m.carbs),
     fat: String(m.fat),
+    fiber: String(m.fiber ?? 0),
+    sugar: String(m.sugar ?? 0),
   };
 }
 
-export const EMPTY_MACRO_FORM: MacroForm = { calories: '', protein: '', carbs: '', fat: '' };
+export const EMPTY_MACRO_FORM: MacroForm = { calories: '', protein: '', carbs: '', fat: '', fiber: '', sugar: '' };

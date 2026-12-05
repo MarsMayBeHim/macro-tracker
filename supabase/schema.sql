@@ -1,13 +1,13 @@
 -- Macro Tracker: account data.
 -- Run once in Supabase → SQL Editor → New query → paste → Run. Safe to re-run.
 --
--- One generic table holds every synced record (entries, saved foods, settings) as JSON.
+-- One generic table holds every synced record (entries, saved foods, settings, water) as JSON.
 -- The app keeps its own on-device database and syncs it here; this table is the copy in your account.
 -- Row Level Security makes every row visible only to the user who owns it.
 
 create table if not exists public.records (
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
-  kind       text        not null check (kind in ('entry', 'savedFood', 'settings')),
+  kind       text        not null,
   id         text        not null check (char_length(id) between 1 and 100),
   data       jsonb,
   deleted    boolean     not null default false,
@@ -18,6 +18,12 @@ create table if not exists public.records (
   -- Generous per-record cap so a bad client can't store huge blobs.
   check (data is null or pg_column_size(data) < 16384)
 );
+
+-- Which kinds of record the app syncs. Kept as a named constraint (not inline) so re-running this file
+-- updates it when the app adds a kind: 'water' was added after the first version.
+alter table public.records drop constraint if exists records_kind_check;
+alter table public.records add constraint records_kind_check
+  check (kind in ('entry', 'savedFood', 'settings', 'water'));
 
 -- Sync pulls "everything changed since my last sync", per user.
 create index if not exists records_user_updated on public.records (user_id, updated_at);

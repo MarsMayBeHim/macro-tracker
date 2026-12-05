@@ -69,6 +69,12 @@ Both are public by design: they ship inside the app's JavaScript, and Row Level 
 
 A build without them shows an "Accounts aren't set up" screen instead of the app.
 
+## Updating the database (water)
+
+Water intake syncs as a new kind of record. **SQL Editor → New query** → paste the whole of
+[`supabase/schema.sql`](supabase/schema.sql) again → **Run**. It's safe to re-run and keeps all data. Until then, water
+stays on each device and Settings says the account database needs an update; everything else keeps syncing.
+
 ## Good to know (free plan)
 
 - **Emails**: Supabase's built-in email sender is rate-limited to a few emails per hour. That's fine for you and a few

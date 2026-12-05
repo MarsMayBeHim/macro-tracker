@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAmount, validateEntryForm, validateGoalsForm } from './validation';
+import { parseAmount, validateEntryForm, validateGoalsForm, visibleMacroKeys } from './validation';
 import { defaultMealFor } from './meals';
 
 describe('parseAmount', () => {
@@ -27,22 +27,22 @@ describe('parseAmount', () => {
 
 describe('validateEntryForm', () => {
   it('only requires calories', () => {
-    expect(validateEntryForm({ calories: '300', protein: '', carbs: '', fat: '' })).toEqual({
+    expect(validateEntryForm({ calories: '300', protein: '', carbs: '', fat: '', fiber: '', sugar: '' })).toEqual({
       ok: true,
-      macros: { calories: 300, protein: 0, carbs: 0, fat: 0 },
+      macros: { calories: 300, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 },
     });
   });
   it('collects errors per field', () => {
-    const res = validateEntryForm({ calories: '', protein: '-1', carbs: '10', fat: '9999' });
+    const res = validateEntryForm({ calories: '', protein: '-1', carbs: '10', fat: '9999', fiber: '3', sugar: '600' });
     expect(res.ok).toBe(false);
-    if (!res.ok) expect(Object.keys(res.errors).sort()).toEqual(['calories', 'fat', 'protein']);
+    if (!res.ok) expect(Object.keys(res.errors).sort()).toEqual(['calories', 'fat', 'protein', 'sugar']);
   });
 });
 
 describe('validateGoalsForm', () => {
   it('requires every goal and enforces a calorie floor', () => {
-    expect(validateGoalsForm({ calories: '2200', protein: '150', carbs: '220', fat: '70' }).ok).toBe(true);
-    const res = validateGoalsForm({ calories: '100', protein: '', carbs: '0', fat: '0' });
+    expect(validateGoalsForm({ calories: '2200', protein: '150', carbs: '220', fat: '70', fiber: '30', sugar: '55' }).ok).toBe(true);
+    const res = validateGoalsForm({ calories: '100', protein: '', carbs: '0', fat: '0', fiber: '0', sugar: '0' });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(Object.keys(res.errors).sort()).toEqual(['calories', 'protein']);
   });
@@ -56,5 +56,13 @@ describe('defaultMealFor', () => {
     expect(defaultMealFor(at(18))).toBe('dinner');
     expect(defaultMealFor(at(22))).toBe('snack');
     expect(defaultMealFor(at(2))).toBe('snack');
+  });
+});
+
+describe('visibleMacroKeys', () => {
+  it('shows fiber and sugar unless turned off or in protein-only mode', () => {
+    expect(visibleMacroKeys({ proteinOnly: false, fiberSugar: true })).toEqual(['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar']);
+    expect(visibleMacroKeys({ proteinOnly: false, fiberSugar: false })).toEqual(['calories', 'protein', 'carbs', 'fat']);
+    expect(visibleMacroKeys({ proteinOnly: true, fiberSugar: true })).toEqual(['calories', 'protein']);
   });
 });

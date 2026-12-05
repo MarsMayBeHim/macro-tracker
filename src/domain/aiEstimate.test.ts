@@ -9,6 +9,8 @@ describe('parseEstimate', () => {
       protein: 15.44,
       carbs: 13.96,
       fat: 18,
+      fiber: 2.04,
+      sugar: 'n/a',
       items: [
         { food: 'large egg', amount: '2' },
         { food: 'slice whole-wheat toast', amount: '1' },
@@ -19,7 +21,7 @@ describe('parseEstimate', () => {
       ok: true,
       estimate: {
         name: '2 eggs + toast',
-        macros: { calories: 288, protein: 15.4, carbs: 14, fat: 18 },
+        macros: { calories: 288, protein: 15.4, carbs: 14, fat: 18, fiber: 2, sugar: 0 },
         items: ['2 large egg', '1 slice whole-wheat toast'],
         note: 'Assumed eggs fried in a little butter.',
       },
@@ -38,7 +40,7 @@ describe('parseEstimate', () => {
     const res = parseEstimate({ calories: 99999, protein: 900, carbs: 2, fat: 1, items: 'eggs', name: 42, note: null });
     expect(res.ok && res.estimate).toEqual({
       name: '',
-      macros: { calories: 5000, protein: 500, carbs: 2, fat: 1 },
+      macros: { calories: 5000, protein: 500, carbs: 2, fat: 1, fiber: 0, sugar: 0 },
       items: [],
       note: '',
     });

@@ -33,8 +33,18 @@ export interface SyncRemote {
   pull(since: string | null, limit: number): Promise<RemoteRecord[]>;
 }
 
-export const KIND_BY_TABLE: Record<SyncedTable, RecordKind> = { entries: 'entry', savedFoods: 'savedFood', settings: 'settings' };
-const TABLE_BY_KIND: Record<RecordKind, SyncedTable> = { entry: 'entries', savedFood: 'savedFoods', settings: 'settings' };
+export const KIND_BY_TABLE: Record<SyncedTable, RecordKind> = {
+  entries: 'entry',
+  savedFoods: 'savedFood',
+  settings: 'settings',
+  water: 'water',
+};
+const TABLE_BY_KIND: Record<RecordKind, SyncedTable> = {
+  entry: 'entries',
+  savedFood: 'savedFoods',
+  settings: 'settings',
+  water: 'water',
+};
 
 /**
  * Pulls re-read a few minutes before the cursor: a row stamped earlier can commit later than one
@@ -67,12 +77,25 @@ export async function pushChanges(db: MacroDB, remote: SyncRemote, batchSize = P
         }),
       ),
     );
-    await remote.push(rows);
-    sent += rows.length;
+    // One upload per kind: if the server rejects one kind (e.g. its database hasn't been updated for a
+    // newer kind yet), the others still sync. The error is re-thrown below so it shows in Settings.
+    const failedKinds = new Set<RecordKind>();
+    let firstError: unknown = null;
+    for (const kind of new Set(rows.map((r) => r.kind))) {
+      const group = rows.filter((r) => r.kind === kind);
+      try {
+        await remote.push(group);
+        sent += group.length;
+      } catch (err) {
+        failedKinds.add(kind);
+        firstError ??= err;
+      }
+    }
     // Only clear items that weren't changed again while the upload was in flight.
     let cleared = 0;
     await db.transaction('rw', db.outbox, async () => {
       for (const item of items) {
+        if (failedKinds.has(KIND_BY_TABLE[item.table])) continue;
         const current = await db.outbox.get(item.key);
         if (current && current.at === item.at) {
           await db.outbox.delete(item.key);
@@ -80,6 +103,7 @@ export async function pushChanges(db: MacroDB, remote: SyncRemote, batchSize = P
         }
       }
     });
+    if (firstError !== null) throw firstError;
     if (cleared === 0) break;
   }
   return sent;
@@ -145,7 +169,7 @@ async function queueLocalOnly(db: MacroDB, remoteKeys: Set<string>): Promise<voi
   await db.transaction('rw', [...SYNCED_TABLES, 'outbox'], async () => {
     const at = nextChangeStamp();
     const queue: OutboxItem[] = [];
-    for (const table of ['entries', 'savedFoods'] as const) {
+    for (const table of ['entries', 'savedFoods', 'water'] as const) {
       const ids = (await db.table(table).toCollection().primaryKeys()) as string[];
       for (const id of ids) {
         const key = outboxKey(table, id);
@@ -193,6 +217,7 @@ export async function clearLocalData(db: MacroDB): Promise<void> {
   await silently(db, ALL_TABLES, async () => {
     await db.entries.clear();
     await db.savedFoods.clear();
+    await db.water.clear();
     await db.settings.put(DEFAULT_SETTINGS);
     await db.outbox.clear();
     await db.syncState.clear();

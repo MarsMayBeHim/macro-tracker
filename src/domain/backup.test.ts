@@ -9,7 +9,7 @@ import {
   validateBackup,
   type BackupFile,
 } from './backup';
-import type { Entry, SavedFood } from './types';
+import type { Entry, SavedFood, WaterLog } from './types';
 
 const entry: Entry = {
   id: 'e1',
@@ -34,9 +34,11 @@ const food: SavedFood = {
   createdAt: 1_780_000_000_000,
 };
 
+const water: WaterLog = { id: 'w1', date: '2026-06-10', ml: 250, timestamp: 1_781_000_000_000 };
+
 function validBackup(): BackupFile {
   return createBackup(
-    { settings: { ...DEFAULT_SETTINGS, onboarded: true }, entries: [entry], savedFoods: [food] },
+    { settings: { ...DEFAULT_SETTINGS, onboarded: true }, entries: [entry], savedFoods: [food], water: [water] },
     new Date(2026, 5, 10, 9),
   );
 }
@@ -151,6 +153,7 @@ describe('planImport', () => {
     settings: DEFAULT_SETTINGS,
     entries: [entry, { ...entry, id: 'e2' }],
     savedFoods: [food],
+    water: [],
   });
 
   it('merge adds only records not already on the device', () => {
@@ -176,5 +179,41 @@ describe('backupStatus', () => {
   it('is due only after more than 7 days', () => {
     expect(backupStatus('2026-06-13T12:00:00Z', true, now)).toEqual({ daysSince: 7, due: false });
     expect(backupStatus('2026-06-12T11:00:00Z', true, now)).toEqual({ daysSince: 8, due: true });
+  });
+});
+
+describe('water in backups', () => {
+  it('round-trips water logs and the water settings', () => {
+    const res = validateBackup(tamper((raw) => {
+      raw.settings.waterGoal = 3000;
+      raw.settings.waterUnit = 'oz';
+    }));
+    expect(res.ok && res.backup.water).toEqual([water]);
+    expect(res.ok && [res.backup.settings.waterGoal, res.backup.settings.waterUnit]).toEqual([3000, 'oz']);
+  });
+
+  it('reads older backups without water as no water and default settings', () => {
+    const res = validateBackup(tamper((raw) => {
+      delete raw.water;
+      delete raw.settings.waterGoal;
+      delete raw.settings.waterUnit;
+    }));
+    expect(res.ok && res.backup.water).toEqual([]);
+    expect(res.ok && res.backup.settings.waterGoal).toBe(DEFAULT_SETTINGS.waterGoal);
+  });
+
+  it('rejects bad water logs', () => {
+    const res = validateBackup(tamper((raw) => {
+      raw.water[0].ml = 0;
+      raw.settings.waterUnit = 'gallons';
+    }));
+    expect(res.ok).toBe(false);
+    expect(!res.ok && res.errors.join(' ')).toContain('water[0].ml');
+    expect(!res.ok && res.errors.join(' ')).toMatch(/waterUnit/);
+  });
+
+  it('merge adds only water logs that are not on the device', () => {
+    const plan = planImport({ entryIds: [], foodIds: [], waterIds: ['w1'] }, validBackup(), 'merge');
+    expect(plan.waterToAdd).toEqual([]);
   });
 });

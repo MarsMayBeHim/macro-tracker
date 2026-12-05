@@ -4,6 +4,7 @@ import { goToTab } from '../../app/routes';
 import { useToast } from '../../components/Toast';
 import { deleteEntry, restoreEntry, updateEntry } from '../../db/entriesRepo';
 import { useSettings } from '../../db/SettingsContext';
+import { useCarryOver } from '../../db/useCarryOver';
 import { useDayEntries } from '../../db/useDayEntries';
 import { formatDayLabel } from '../../domain/dates';
 import type { Entry } from '../../domain/types';
@@ -14,6 +15,7 @@ import { DayNav } from './DayNav';
 import { EntryEditor } from './EntryEditor';
 import { SaveAsFoodButton } from './SaveAsFoodButton';
 import { EntryList } from './EntryList';
+import { WaterCard } from './WaterCard';
 import styles from './TodayPage.module.css';
 
 export default function TodayPage() {
@@ -21,6 +23,7 @@ export default function TodayPage() {
   const settings = useSettings();
   const toast = useToast();
   const entries = useDayEntries(selectedDate);
+  const carry = useCarryOver(selectedDate, settings);
   const [editing, setEditing] = useState<Entry | null>(null);
 
   const handleDelete = async (entry: Entry) => {
@@ -37,11 +40,17 @@ export default function TodayPage() {
   return (
     <div className={styles.page}>
       <DayNav />
-      <Dashboard totals={sumMacros(entries ?? [])} goals={settings.goals} proteinOnly={settings.proteinOnlyMode} />
+      <Dashboard
+        totals={sumMacros(entries ?? [])}
+        goals={settings.goals}
+        proteinOnly={settings.proteinOnlyMode}
+        carry={carry}
+      />
       <AddEntryForm
         date={selectedDate}
         pastDayLabel={selectedDate === today ? undefined : formatDayLabel(selectedDate, today)}
         proteinOnly={settings.proteinOnlyMode} onOpenSaved={() => goToTab('saved')} />
+      <WaterCard date={selectedDate} goal={settings.waterGoal} unit={settings.waterUnit} />
       {entries && (
         <EntryList
           entries={entries}

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Entry, SavedFood, Settings } from '../domain/types';
+import type { Entry, SavedFood, Settings, WaterLog } from '../domain/types';
 import { outboxMiddleware, type OutboxItem } from './outbox';
 
 /** Which account this device's data belongs to, and how far sync has got. */
@@ -19,6 +19,7 @@ export class MacroDB extends Dexie {
   entries!: EntityTable<Entry, 'id'>;
   savedFoods!: EntityTable<SavedFood, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
+  water!: EntityTable<WaterLog, 'id'>;
   outbox!: EntityTable<OutboxItem, 'key'>;
   syncState!: EntityTable<SyncState, 'id'>;
 
@@ -36,6 +37,15 @@ export class MacroDB extends Dexie {
       entries: 'id, date',
       savedFoods: 'id, timesUsed',
       settings: 'id',
+      outbox: 'key',
+      syncState: 'id',
+    });
+    // v3: water intake.
+    this.version(3).stores({
+      entries: 'id, date',
+      savedFoods: 'id, timesUsed',
+      settings: 'id',
+      water: 'id, date',
       outbox: 'key',
       syncState: 'id',
     });

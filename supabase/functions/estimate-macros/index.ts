@@ -24,9 +24,9 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const SYSTEM_PROMPT = `You estimate nutrition for food that someone describes or photographs, for a calorie tracker.
 Reply with JSON only, exactly this shape:
-{"name": string, "calories": number, "protein": number, "carbs": number, "fat": number, "items": [{"food": string, "amount": string}], "note": string}
+{"name": string, "calories": number, "protein": number, "carbs": number, "fat": number, "fiber": number, "sugar": number, "items": [{"food": string, "amount": string}], "note": string}
 Rules:
-- Totals cover everything described: calories in kcal, protein/carbs/fat in grams.
+- Totals cover everything described: calories in kcal, protein/carbs/fat/fiber/sugar in grams (fiber and sugar are part of carbs; sugar means total sugars).
 - "name": a short label for the log, max 60 characters, e.g. "2 eggs + buttered toast".
 - "items": each food with the amount you assumed, e.g. {"food": "large egg", "amount": "2"}.
 - If no amount is given, assume one typical serving. Use typical values (for example USDA data); for restaurant or branded items, use their published values when well known.
@@ -163,6 +163,8 @@ Deno.serve(async (req) => {
       protein: estimate.protein,
       carbs: estimate.carbs,
       fat: estimate.fat,
+      fiber: num(estimate.fiber) ?? 0,
+      sugar: num(estimate.sugar) ?? 0,
       items: estimate.items,
       note: estimate.note,
     },

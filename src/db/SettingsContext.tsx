@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { DEFAULT_SETTINGS } from '../domain/constants';
+import { DEFAULT_SETTINGS, withSettingsDefaults } from '../domain/constants';
 import type { Settings } from '../domain/types';
 import { db } from './db';
 
@@ -12,7 +12,7 @@ const SettingsContext = createContext<Settings>(DEFAULT_SETTINGS);
  */
 export function SettingsProvider({ initial, children }: { initial: Settings; children: ReactNode }) {
   const live = useLiveQuery(() => db.settings.get('settings'), [], initial);
-  const settings = live ? { ...DEFAULT_SETTINGS, ...live } : initial;
+  const settings = live ? withSettingsDefaults(live) : initial;
   return <SettingsContext.Provider value={settings}>{children}</SettingsContext.Provider>;
 }
 

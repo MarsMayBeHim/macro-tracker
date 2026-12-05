@@ -4,6 +4,7 @@ import { MacroDB } from '../db/db';
 import { addEntry, deleteEntry, updateEntry } from '../db/entriesRepo';
 import { addSavedFood, updateSavedFood } from '../db/savedFoodsRepo';
 import { eraseAllData, ensureSettings, updateSettings } from '../db/settingsRepo';
+import { addWater, removeLastWater } from '../db/waterRepo';
 import { DEFAULT_SETTINGS } from '../domain/constants';
 import {
   clearLocalData,
@@ -22,6 +23,8 @@ class FakeServer {
   private clock = Date.parse('2026-06-01T00:00:00Z');
   pushCalls = 0;
   failNext = false;
+  /** Rejects pushes of this kind, like an account database that predates it. */
+  rejectKind: string | null = null;
   /** Runs during a push, before the server stores anything (to simulate concurrent local edits). */
   duringPush: (() => Promise<void>) | null = null;
 
@@ -32,6 +35,9 @@ class FakeServer {
         if (this.failNext) {
           this.failNext = false;
           throw new Error('network down');
+        }
+        if (this.rejectKind && rows.some((r) => r.kind === this.rejectKind)) {
+          throw new Error('violates check constraint "records_kind_check"');
         }
         const hook = this.duringPush;
         this.duringPush = null;
@@ -150,6 +156,43 @@ describe('sync between two devices', () => {
     await syncOnce(b, server.remote());
     expect(await b.entries.count()).toBe(0);
     expect((await b.settings.get('settings'))?.onboarded).toBe(false); // first-run prompt shows again
+  });
+});
+
+describe('water', () => {
+  it('syncs drinks between devices, and adding on both never loses one', async () => {
+    const server = new FakeServer();
+    const phone = await signedInDevice(server);
+    const laptop = await signedInDevice(server);
+    await addWater('2026-06-10', 250, phone);
+    await addWater('2026-06-10', 500, laptop);
+    await syncOnce(phone, server.remote());
+    await syncOnce(laptop, server.remote());
+    await syncOnce(phone, server.remote());
+    const total = async (d: MacroDB) => (await d.water.toArray()).reduce((sum, w) => sum + w.ml, 0);
+    expect(await total(phone)).toBe(750);
+    expect(await total(laptop)).toBe(750);
+
+    await removeLastWater('2026-06-10', laptop);
+    await syncOnce(laptop, server.remote());
+    await syncOnce(phone, server.remote());
+    expect(await phone.water.count()).toBe(1);
+  });
+
+  it("keeps syncing everything else if the account database doesn't accept water yet", async () => {
+    const server = new FakeServer();
+    server.rejectKind = 'water';
+    const phone = await signedInDevice(server);
+    await addEntry(lunch, phone);
+    await addWater('2026-06-10', 250, phone);
+    await expect(syncOnce(phone, server.remote())).rejects.toThrow(/records_kind_check/);
+    expect(server.live('entry')).toHaveLength(1);
+    expect(await pendingCount(phone)).toBe(1); // the drink waits for the database update
+
+    server.rejectKind = null; // schema.sql re-run
+    await syncOnce(phone, server.remote());
+    expect(server.live('water')).toHaveLength(1);
+    expect(await pendingCount(phone)).toBe(0);
   });
 });
 

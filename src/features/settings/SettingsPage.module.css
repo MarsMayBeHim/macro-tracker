@@ -18,6 +18,12 @@
   padding: 16px;
 }
 
+.carryMode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .text {
   font-size: 15px;
   color: var(--text-muted);

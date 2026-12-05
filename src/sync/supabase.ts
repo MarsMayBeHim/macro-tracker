@@ -86,7 +86,13 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Sy
           rows.map((r) => ({ user_id: userId, kind: r.kind, id: r.id, data: r.data, deleted: r.deleted })),
           { onConflict: 'user_id,kind,id' },
         );
-      if (error) throw new Error(error.message);
+      if (error) {
+        // The account database predates a newer kind of record (e.g. water): schema.sql needs re-running.
+        if (error.code === '23514' && error.message.includes('records_kind_check')) {
+          throw new Error('the account database needs an update (re-run supabase/schema.sql in Supabase)');
+        }
+        throw new Error(error.message);
+      }
     },
     async pull(since, limit) {
       let query = client

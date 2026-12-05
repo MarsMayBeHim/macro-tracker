@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { NumberField } from '../../components/fields';
+import { useSettings } from '../../db/SettingsContext';
 import type { Goals } from '../../domain/types';
 import {
-  MACRO_KEYS,
+  visibleMacroKeys,
   MACRO_LABELS,
   MACRO_UNITS,
   macrosToForm,
@@ -25,7 +26,8 @@ export function GoalsForm({ initial, proteinOnly, submitLabel, onSubmit, seconda
   const [form, setForm] = useState<MacroForm>(() => macrosToForm(initial));
   const [errors, setErrors] = useState<MacroErrors>({});
 
-  const visible = MACRO_KEYS.filter((k) => !proteinOnly || k === 'calories' || k === 'protein');
+  const { trackFiberSugar } = useSettings();
+  const visible = visibleMacroKeys({ proteinOnly, fiberSugar: trackFiberSugar });
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -45,7 +47,7 @@ export function GoalsForm({ initial, proteinOnly, submitLabel, onSubmit, seconda
         {visible.map((key) => (
           <NumberField
             key={key}
-            label={`${MACRO_LABELS[key]} goal`}
+            label={key === 'sugar' ? 'Sugar limit' : `${MACRO_LABELS[key]} goal`}
             unit={MACRO_UNITS[key]}
             value={form[key]}
             onValueChange={(v) => setForm((f) => ({ ...f, [key]: v }))}
