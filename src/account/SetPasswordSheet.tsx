@@ -9,7 +9,7 @@ import styles from './Auth.module.css';
 
 /** Opens after following a password-reset link (Supabase's PASSWORD_RECOVERY event). */
 export function SetPasswordSheet() {
-  const { recovering, endRecovery } = useAccount();
+  const { account, recovering, endRecovery } = useAccount();
   const toast = useToast();
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,9 @@ export function SetPasswordSheet() {
   }
 
   return (
-    <Sheet open={recovering} title="Choose a new password" onClose={endRecovery}>
+    // Waits until the reset link's session has been adopted, and can't be dismissed by a stray tap
+    // on the backdrop: skipping is an explicit choice.
+    <Sheet open={recovering && account !== null} title="Choose a new password" onClose={endRecovery} hideClose>
       <form className={styles.form} onSubmit={submit}>
         <PasswordField
           label="New password"
@@ -50,6 +52,9 @@ export function SetPasswordSheet() {
         )}
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {busy ? 'Saving…' : 'Save password'}
+        </button>
+        <button type="button" className={styles.link} onClick={endRecovery}>
+          Skip for now
         </button>
       </form>
     </Sheet>

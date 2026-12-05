@@ -4,6 +4,29 @@ import type { PushRow, RemoteRecord, SyncRemote } from './syncEngine';
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+// ---- Password recovery ----
+// Supabase announces PASSWORD_RECOVERY right after reading the reset link, long before React has
+// mounted (the app first loads IndexedDB), so a listener added from a component misses it.
+// Capture it here instead: from the link itself (read before Supabase clears the URL), and from a
+// listener registered as soon as the client exists.
+
+let recoveryPending = typeof window !== 'undefined' && /(?:^#|&)type=recovery(?:&|$)/.test(window.location.hash);
+const recoveryListeners = new Set<() => void>();
+
+/** True if the app was opened from a password-reset link and no new password has been set yet. */
+export function isRecoveryPending(): boolean {
+  return recoveryPending;
+}
+
+export function clearRecovery(): void {
+  recoveryPending = false;
+}
+
+export function onRecovery(listener: () => void): () => void {
+  recoveryListeners.add(listener);
+  return () => recoveryListeners.delete(listener);
+}
+
 /**
  * Null when the build has no Supabase settings (see SUPABASE.md); the app then shows a setup screen.
  *
@@ -25,6 +48,12 @@ export const supabase: SupabaseClient | null =
         },
       })
     : null;
+
+supabase?.auth.onAuthStateChange((event) => {
+  if (event !== 'PASSWORD_RECOVERY') return;
+  recoveryPending = true;
+  recoveryListeners.forEach((l) => l());
+});
 
 /** Where email links send people back to: the app's own URL (respects the GitHub Pages subpath). */
 export function authRedirectUrl(): string {

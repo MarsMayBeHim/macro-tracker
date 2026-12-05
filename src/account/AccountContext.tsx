@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Session } from '@supabase/supabase-js';
 import { db, type SyncState } from '../db/db';
-import { checkSession, createSupabaseRemote, supabase } from '../sync/supabase';
+import { checkSession, clearRecovery, createSupabaseRemote, isRecoveryPending, onRecovery, supabase } from '../sync/supabase';
 import { INITIAL_STATUS, SyncController, type SyncStatus } from '../sync/syncController';
 import { clearLocalData, setAccount } from '../sync/syncEngine';
 
@@ -39,7 +39,8 @@ export function AccountProvider({ initial, children }: { initial: SyncState | nu
   const userId = account?.userId ?? null;
   const [controller, setController] = useState<SyncController | null>(null);
   const controllerRef = useRef<SyncController | null>(null);
-  const [recovering, setRecovering] = useState(false);
+  // Read at startup: the recovery signal arrives before this component mounts (see sync/supabase.ts).
+  const [recovering, setRecovering] = useState(isRecoveryPending);
   const signingOut = useRef(false);
   const adopting = useRef<Promise<void>>(Promise.resolve());
 
@@ -57,13 +58,17 @@ export function AccountProvider({ initial, children }: { initial: SyncState | nu
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       // Supabase advises not to await its own calls inside this callback; defer the work.
       setTimeout(() => {
-        if (event === 'PASSWORD_RECOVERY') setRecovering(true);
         if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'USER_UPDATED')) adopt(session);
         else if (event === 'TOKEN_REFRESHED') void controllerRef.current?.syncNow();
         else if (event === 'SIGNED_OUT') void controllerRef.current?.syncNow(); // shows "sign in again to sync"
       }, 0);
     });
-    return () => data.subscription.unsubscribe();
+    // A reset link can also arrive while the app is already open.
+    const offRecovery = onRecovery(() => setRecovering(true));
+    return () => {
+      data.subscription.unsubscribe();
+      offRecovery();
+    };
   }, []);
 
   // One sync controller per signed-in account.
@@ -99,7 +104,10 @@ export function AccountProvider({ initial, children }: { initial: SyncState | nu
     }
   }, []);
 
-  const endRecovery = useCallback(() => setRecovering(false), []);
+  const endRecovery = useCallback(() => {
+    clearRecovery();
+    setRecovering(false);
+  }, []);
 
   const value = useMemo(
     () => ({ account: account ?? null, status, recovering, endRecovery, syncNow, signOut }),
