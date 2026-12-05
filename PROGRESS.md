@@ -16,7 +16,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | Follow-up: goal calculator | ✅ |
 | Follow-up: accounts & sync (Supabase) | ✅ live |
 | Follow-up: password reset fix | ✅ live |
-| Follow-up: AI "Describe it" estimates | ✅ built · ⏳ needs your Gemini key + function deploy |
+| Follow-up: AI "Describe it" estimates | ✅ live |
 
 ## What's done
 
@@ -81,7 +81,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 ### Follow-up: AI "Describe it"
 - Describe box on the add form → `estimate-macros` edge function → Gemini (free tier, JSON mode) → validated estimate fills name + numbers, with the assumed items and a note shown until Add.
 - Per-user daily limit (`ai_usage` + `use_ai_quota()`, only changeable through the function), sign-in checked inside the function, CORS limited to the app's origins.
-- Verified in the browser with the network request stubbed: form fill, note, Add logs the values and clears the note, daily-limit and not-deployed messages. Not yet run against real Gemini.
+- Verified in the browser with the network request stubbed (form fill, note, Add, daily-limit and not-deployed messages); deployed function checked from outside (CORS, sign-in check, quota RPC locked down); confirmed working on your phone against real Gemini.
 
 ## What's tested
 
@@ -105,7 +105,6 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Subpath build `/macro-tracker/`: all asset URLs, manifest `start_url`/`scope`/`id` correct.
 
 ## What's left / not verified
-- **AI estimates against real Gemini**: needs the Gemini key and the function deployed (SUPABASE.md → AI estimates).
 - **Cross-device sync on real phones** hasn't been confirmed by you yet.
 - **Not tested on a real iPhone or Android device**: no device was available. See MORNING.md for the checklist.
 - Offline mode on the *live* site isn't separately tested (the same build was verified offline locally under `vite preview`).
