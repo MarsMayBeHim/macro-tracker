@@ -18,6 +18,18 @@
   padding: 16px;
 }
 
+/* Rows separated by hairlines (switches, then the carry-over choice). */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list > * + * {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 .carryMode {
   display: flex;
   flex-direction: column;

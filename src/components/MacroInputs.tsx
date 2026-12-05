@@ -25,8 +25,8 @@ interface Props {
 export function MacroInputs({ form, errors, onChange, proteinOnly, caloriesRef, layout = 'grid' }: Props) {
   const { trackFiberSugar } = useSettings();
   const keys = visibleMacroKeys({ proteinOnly, fiberSugar: trackFiberSugar });
-  // Row layout: at most 4 per row, so fiber and sugar wrap under carbs and fat.
-  const cols = layout === 'row' ? Math.min(keys.length, 4) : 2;
+  // Row layout: all in one row, or two even rows of three when fiber and sugar show.
+  const cols = layout === 'row' ? (keys.length > 4 ? 3 : keys.length) : 2;
   return (
     <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {keys.map((key, i) => (

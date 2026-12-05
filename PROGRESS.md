@@ -19,6 +19,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | Follow-up: AI "Describe it" estimates | ✅ live |
 | Follow-up: AI photo estimates | ✅ built; needs the function redeployed |
 | Follow-up: water, fiber & sugar, carry-over | ✅ built; water sync needs schema.sql re-run |
+| Follow-up: barcode scanning + UI tidy-up | ✅ built; camera scanning not yet tried on a phone |
 
 ## What's done
 
@@ -95,9 +96,16 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Carry-over switch on the Today card, with the mode in Settings.
 - Verified in the browser with old-format data (settings and an entry from before these fields existed): defaults fill in, carry-over from an 1,800 of 2,200 day gives a 2,600 goal with every nutrient listed, "Overage" mode carries nothing for an under day, an entry with fiber 8 / sugar 14 is stored and totalled, water add/remove/Undo/custom amount and the 3,000 ml cap, fl oz display (28 / 68 fl oz), the fiber/sugar switch hides fields, goals and bars, water changes queue for sync. No console errors.
 
+### Follow-up: barcode scanning + UI tidy-up
+- "Scan barcode" on the add card → camera sheet (or type the code) → Open Food Facts → choose amount → fills the form for review.
+- Verified in the browser: the camera is blocked in the test browser and the sheet says so and offers typing; a wrong check digit is caught; a real lookup (a well-known spread, by its barcode) returned name, brand and per-100 g nutrition; a 15 g custom amount filled the form correctly with a "Scanned" note. The scanner engine itself (ZXing WASM, loaded from the app's own files) decoded two generated EAN-13 barcodes in ~30 ms. Production build: scanner JS and WASM are separate lazy files and the WASM isn't precached.
+- Today and Settings re-laid out (compact nutrient grid, water under the summary, source buttons, Tracking card); checked at 375px in dark and light.
+- **Not yet tried with a real phone camera.**
+
 ## What's tested
 
-**Automated: 125 Vitest tests, all passing**
+**Automated: 136 Vitest tests, all passing**
+- Barcode: check digits, cleaning typed codes, UPC-E expansion, 13-digit lookup form, Open Food Facts parsing (derived per-serving values, kJ, drinks, missing products and nutrition, junk and absurd numbers), scaling, entry names (`openFoodFacts.test.ts`, `scanner.test.ts`)
 - Carry-over: both / leftovers / overage modes, unlogged days, no snowballing, the half-goal cap (`carryOver.test.ts`); water units, quick amounts, parsing (`water.test.ts`); water syncing between devices and not blocking other syncs when the server doesn't accept it yet (`syncEngine.test.ts`); water and fiber/sugar in backups (`backup.test.ts`)
 - AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`); photo resize sizing (`shrinkImage.test.ts`)
 - Sync engine with two simulated devices and an in-memory server: data moves between devices, edits/deletes propagate, pending local edits win, erase-all propagates, first-sign-in linking (pre-account data uploaded, account settings win, defaults never uploaded), failed push keeps the queue, an edit during a push isn't lost, paging + cursor, malformed records skipped, account switch and sign-out clear the device without queuing deletes (`syncEngine.test.ts`)

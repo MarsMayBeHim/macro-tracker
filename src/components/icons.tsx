@@ -138,3 +138,10 @@ export const MinusIcon = (p: IconProps) => (
     <path d="M5 12h14" />
   </Svg>
 );
+
+export const BarcodeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M17 3.5h2A1.5 1.5 0 0 1 20.5 5v2M20.5 17v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 20.5H5A1.5 1.5 0 0 1 3.5 19v-2" />
+    <path d="M7.5 8v8M10.5 8v8M13 8v8M16.5 8v8" />
+  </Svg>
+);

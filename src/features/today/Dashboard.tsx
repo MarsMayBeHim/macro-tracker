@@ -18,6 +18,14 @@ interface Props {
   carry: CarryOverResult | null;
 }
 
+const COLORS = {
+  protein: 'var(--protein)',
+  carbs: 'var(--carbs)',
+  fat: 'var(--fat)',
+  fiber: 'var(--fiber)',
+  sugar: 'var(--sugar)',
+} as const;
+
 const CARRY_HINT: Record<CarryOverMode, string> = {
   both: "Move yesterday's leftovers and overages onto today's goals",
   under: "Add yesterday's leftovers to today's goals",
@@ -34,13 +42,16 @@ function carriedText(carry: CarryOverResult, keys: readonly (keyof CarryOverResu
       const amount = k === 'calories' ? Math.abs(v).toLocaleString() : fmt(Math.abs(v));
       return k === 'calories' ? `${sign}${amount} cal` : `${sign}${amount} ${MACRO_UNITS[k]} ${MACRO_LABELS[k].toLowerCase()}`;
     });
-  return parts.length > 0 ? `${parts.join(' · ')} from yesterday` : 'Nothing to carry from yesterday';
+  if (parts.length === 0) return 'Nothing to carry from yesterday';
+  const shown = parts.slice(0, 2).join(' · ');
+  return parts.length > 2 ? `${shown} and ${parts.length - 2} more from yesterday` : `${shown} from yesterday`;
 }
 
 export function Dashboard({ totals, goals: baseGoals, proteinOnly, carry }: Props) {
   const { trackFiberSugar, carryOver, carryOverMode } = useSettings();
   const goals = carry?.goals ?? baseGoals;
   const keys = visibleMacroKeys({ proteinOnly, fiberSugar: trackFiberSugar });
+  const macroKeys = keys.filter((k) => k !== 'calories');
   const cal = computeProgress(totals.calories, goals.calories, GOAL_KIND.calories);
   const over = cal.status === 'over';
   const remaining = Math.round(Math.abs(cal.remaining)).toLocaleString();
@@ -61,27 +72,16 @@ export function Dashboard({ totals, goals: baseGoals, proteinOnly, carry }: Prop
         </div>
       </div>
       <div className={styles.macros}>
-        <MacroBar label="Protein" color="var(--protein)" progress={computeProgress(totals.protein, goals.protein, GOAL_KIND.protein)} />
-        {!proteinOnly && (
-          <>
-            <MacroBar label="Carbs" color="var(--carbs)" progress={computeProgress(totals.carbs, goals.carbs, GOAL_KIND.carbs)} />
-            <MacroBar label="Fat" color="var(--fat)" progress={computeProgress(totals.fat, goals.fat, GOAL_KIND.fat)} />
-            {trackFiberSugar && (
-              <>
-                <MacroBar
-                  label="Fiber"
-                  color="var(--fiber)"
-                  progress={computeProgress(totals.fiber ?? 0, goals.fiber ?? 0, GOAL_KIND.fiber)}
-                />
-                <MacroBar
-                  label="Sugar"
-                  color="var(--sugar)"
-                  progress={computeProgress(totals.sugar ?? 0, goals.sugar ?? 0, GOAL_KIND.sugar)}
-                />
-              </>
-            )}
-          </>
-        )}
+        {macroKeys.map((k, i) => (
+          <MacroBar
+            key={k}
+            label={MACRO_LABELS[k]}
+            color={COLORS[k]}
+            progress={computeProgress(totals[k] ?? 0, goals[k] ?? 0, GOAL_KIND[k])}
+            // 6-column grid: one tile fills it, three share a row, the last two of five share the second row.
+            span={macroKeys.length === 1 ? 6 : macroKeys.length === 5 && i >= 3 ? 3 : 2}
+          />
+        ))}
       </div>
       <div className={styles.carry}>
         <Switch

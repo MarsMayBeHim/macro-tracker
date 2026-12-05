@@ -70,7 +70,7 @@
 }
 
 .segment input:checked + span {
-  background: var(--surface);
+  background: var(--segment-on);
   color: var(--text);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }

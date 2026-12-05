@@ -36,20 +36,22 @@ export function WaterSettings({ goal, unit }: Props) {
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className={styles.form}>
-      <SegmentedControl
-        label="Unit"
-        options={UNIT_OPTIONS}
-        value={unit}
-        onChange={(waterUnit) => void updateSettings({ waterUnit })}
-      />
-      <NumberField
-        label="Daily water goal"
-        unit={WATER_UNIT_LABEL[unit]}
-        value={value}
-        onValueChange={setValue}
-        error={error}
-        enterKeyHint="done"
-      />
+      <div className={styles.grid}>
+        <NumberField
+          label="Daily goal"
+          unit={WATER_UNIT_LABEL[unit]}
+          value={value}
+          onValueChange={setValue}
+          error={error}
+          enterKeyHint="done"
+        />
+        <SegmentedControl
+          label="Unit"
+          options={UNIT_OPTIONS}
+          value={unit}
+          onChange={(waterUnit) => void updateSettings({ waterUnit })}
+        />
+      </div>
       <div className={styles.actions}>
         <button type="submit" className="btn btn-primary">
           Save water goal

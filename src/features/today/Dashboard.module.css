@@ -81,66 +81,69 @@
   color: var(--text-muted);
 }
 
-/* ---- Macro bars ---- */
+/* ---- Nutrient grid ---- */
 .macros {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 12px;
   margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .macro {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.macroHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .macroLabel {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 600;
-  font-size: 15px;
+  color: var(--text-muted);
 }
 
 .dot {
-  width: 10px;
-  height: 10px;
+  flex: none;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
 .hit {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 8px;
-  border-radius: 999px;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   background: var(--success-soft);
   color: var(--success);
-  font-size: 12px;
-  font-weight: 700;
   animation: pop 0.3s var(--ease);
 }
 
 .macroValue {
   font-weight: 700;
   font-size: 15px;
+  white-space: nowrap;
+}
+
+.macroValue[data-status='over'] {
+  color: var(--over);
 }
 
 .macroGoal {
   font-weight: 500;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .track {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
@@ -156,8 +159,8 @@
 }
 
 .carry {
-  margin-top: 12px;
-  padding-top: 4px;
+  margin-top: 14px;
+  padding-top: 6px;
   border-top: 1px solid var(--border);
 }
 

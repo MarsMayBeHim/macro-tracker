@@ -9,7 +9,8 @@ local-first: everything is also kept in IndexedDB on the device, so it opens ins
 ## Features
 
 - **Accounts & sync**: email + password accounts (sign up with email confirmation, forgot password). You stay signed in until you tap Sign out. Changes sync automatically in the background, and Settings shows the sync status. Data already on a device is added to the account at first sign-in.
-- **Today**: calories eaten vs goal with a progress ring and calories remaining, plus bars for protein, carbs, fat, fiber and sugar. A subtle green "Goal hit" for protein and fiber; amber (never red) when over a limit. Fiber and sugar can be turned off in Settings.
+- **Scan a barcode**: point the camera at a packaged food (or type the number) and the product's nutrition comes from Open Food Facts, a free open database. Pick 1 serving, 100 g or your own amount, then check and Add. Works on iPhone and Android.
+- **Today**: calories eaten vs goal with a progress ring and calories remaining, plus a compact grid for protein, carbs, fat, fiber and sugar. A subtle green "Goal hit" for protein and fiber; amber (never red) when over a limit. Fiber and sugar can be turned off in Settings.
 - **Carry over**: a switch on the Today card moves yesterday's leftovers and/or overages onto today's goals. Settings picks the mode: both ways, only leftovers, or only overage.
 - **Water**: a Water card with +250 ml / +500 ml (or 8 / 16 fl oz), a custom amount, and remove-last with Undo. Goal and ml / fl oz unit in Settings.
 - **Describe it or snap it (AI)**: type "2 eggs and a slice of toast", or tap the camera and photograph your plate, and the AI fills in calories, macros, fiber and sugar for you to check before adding. Free Gemini API via a Supabase Edge Function; 50 estimates per user per day. Setup in [SUPABASE.md](SUPABASE.md#ai-estimates-describe-it).
@@ -59,7 +60,7 @@ npm run preview    # http://localhost:4173
 npm test
 ```
 
-125 unit tests cover AI estimate parsing, photo resizing, carry-over, water units, sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
+136 unit tests cover barcode lookups (check digits, UPC-E, Open Food Facts parsing), AI estimate parsing, photo resizing, carry-over, water units, sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
 input validation, history stats, backup validation, merge/replace planning, and the IndexedDB repositories
 (via `fake-indexeddb`, including a full export → JSON → import round trip). Tests run in `America/New_York` (set
 in `vite.config.ts`) so DST cases are deterministic on any machine.

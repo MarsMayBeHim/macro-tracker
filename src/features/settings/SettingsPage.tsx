@@ -57,30 +57,6 @@ export default function SettingsPage() {
             toast({ message: 'Goals saved', duration: 2500 });
           }}
         />
-        <Switch
-          label="Protein-only mode"
-          description="Track just calories and protein; hides carbs and fat."
-          checked={settings.proteinOnlyMode}
-          onChange={(proteinOnlyMode) => void updateSettings({ proteinOnlyMode })}
-        />
-        <Switch
-          label="Track fiber and sugar"
-          description="Adds fiber and sugar to entries, goals and the daily summary."
-          checked={settings.trackFiberSugar}
-          onChange={(trackFiberSugar) => void updateSettings({ trackFiberSugar })}
-        />
-        <div className={styles.carryMode}>
-          <SegmentedControl
-            label="Carry over to the next day"
-            options={CARRY_OPTIONS}
-            value={settings.carryOverMode}
-            onChange={(carryOverMode) => void updateSettings({ carryOverMode })}
-          />
-          <p className="field-hint">
-            {CARRY_EXPLAIN[settings.carryOverMode]} Turn it on or off with the Carry over switch on Today
-            {settings.carryOver ? ' (on now).' : ' (off now).'}
-          </p>
-        </div>
       </section>
 
       <section className={`card ${styles.section}`} aria-labelledby="water-heading">
@@ -93,6 +69,38 @@ export default function SettingsPage() {
           goal={settings.waterGoal}
           unit={settings.waterUnit}
         />
+      </section>
+
+      <section className={`card ${styles.section}`} aria-labelledby="tracking-heading">
+        <h2 id="tracking-heading" className="section-title">
+          Tracking
+        </h2>
+        <div className={styles.list}>
+          <Switch
+            label="Protein-only mode"
+            description="Track just calories and protein; hides everything else."
+            checked={settings.proteinOnlyMode}
+            onChange={(proteinOnlyMode) => void updateSettings({ proteinOnlyMode })}
+          />
+          <Switch
+            label="Track fiber and sugar"
+            description="Adds fiber and sugar to entries, goals and the daily summary."
+            checked={settings.trackFiberSugar}
+            onChange={(trackFiberSugar) => void updateSettings({ trackFiberSugar })}
+          />
+          <div className={styles.carryMode}>
+            <SegmentedControl
+              label="Carry over to the next day"
+              options={CARRY_OPTIONS}
+              value={settings.carryOverMode}
+              onChange={(carryOverMode) => void updateSettings({ carryOverMode })}
+            />
+            <p className="field-hint">
+              {CARRY_EXPLAIN[settings.carryOverMode]} Turn it on or off with the Carry over switch on Today
+              {settings.carryOver ? ' (on now).' : ' (off now).'}
+            </p>
+          </div>
+        </div>
       </section>
 
       <section className={`card ${styles.section}`} aria-labelledby="appearance-heading">

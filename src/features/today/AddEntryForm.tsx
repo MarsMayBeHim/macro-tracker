@@ -9,6 +9,7 @@ import { MAX_NAME_LENGTH } from '../../domain/constants';
 import type { Meal } from '../../domain/types';
 import { EMPTY_MACRO_FORM, macrosToForm, validateEntryForm, type MacroErrors, type MacroForm } from '../../domain/validation';
 import type { AiEstimate } from '../../domain/aiEstimate';
+import { BarcodeSheet } from '../barcode/BarcodeSheet';
 import { DescribeFood } from './DescribeFood';
 import { MEAL_OPTIONS } from './mealOptions';
 import styles from './AddEntryForm.module.css';
@@ -30,8 +31,17 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
   const [alsoSave, setAlsoSave] = useState(false);
   const [nameError, setNameError] = useState<string>();
   const caloriesRef = useRef<HTMLInputElement>(null);
-  /** The AI estimate currently filled into the form, shown so its assumptions can be checked. */
-  const [estimate, setEstimate] = useState<AiEstimate | null>(null);
+  /** What's filled into the form (AI estimate or scanned product), shown so it can be checked. */
+  const [estimate, setEstimate] = useState<{ food: AiEstimate; source: 'ai' | 'barcode' } | null>(null);
+  const [scanning, setScanning] = useState(false);
+
+  const fill = (food: AiEstimate, source: 'ai' | 'barcode') => {
+    setEstimate({ food, source });
+    if (food.name) setName(food.name);
+    setForm(macrosToForm(food.macros));
+    setErrors({});
+    setNameError(undefined);
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -73,23 +83,21 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
 
   return (
     <section className={`card ${styles.card}`} aria-labelledby="add-entry-heading">
-      <div className={styles.header}>
-        <h2 id="add-entry-heading" className="section-title">
-          Add entry
-        </h2>
-        <button type="button" className={`btn btn-ghost ${styles.savedLink}`} onClick={onOpenSaved}>
-          From saved foods
-        </button>
-      </div>
-      <DescribeFood
-        onEstimate={(est) => {
-          setEstimate(est);
-          if (est.name) setName(est.name);
-          setForm(macrosToForm(est.macros));
-          setErrors({});
-          setNameError(undefined);
+      <h2 id="add-entry-heading" className={`section-title ${styles.heading}`}>
+        Add food
+      </h2>
+      <DescribeFood onEstimate={(est) => fill(est, 'ai')} onScan={() => setScanning(true)} onOpenSaved={onOpenSaved} />
+      <BarcodeSheet
+        open={scanning}
+        onClose={() => setScanning(false)}
+        onUse={(food) => {
+          setScanning(false);
+          fill(food, 'barcode');
         }}
       />
+      <div className={styles.divider}>
+        <span>Details</span>
+      </div>
       <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <SegmentedControl label="Meal" hideLabel size="sm" options={MEAL_OPTIONS} value={meal} onChange={setMeal} />
         <TextField
@@ -105,9 +113,11 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
         />
         {estimate && (
           <div className={styles.aiNote} role="status">
-            <strong>AI estimate: check the numbers before adding.</strong>
-            {estimate.items.length > 0 && <span>{estimate.items.join(' · ')}</span>}
-            {estimate.note && <span className={styles.aiNoteMuted}>{estimate.note}</span>}
+            <strong>
+              {estimate.source === 'ai' ? 'AI estimate: check the numbers before adding.' : `Scanned: ${estimate.food.items.join(' · ')}`}
+            </strong>
+            {estimate.source === 'ai' && estimate.food.items.length > 0 && <span>{estimate.food.items.join(' · ')}</span>}
+            {estimate.food.note && <span className={styles.aiNoteMuted}>{estimate.food.note}</span>}
           </div>
         )}
         <MacroInputs

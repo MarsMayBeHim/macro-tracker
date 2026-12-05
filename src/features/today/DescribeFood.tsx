@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CameraIcon, SparkleIcon } from '../../components/icons';
+import { BarcodeIcon, CameraIcon, SavedIcon, SparkleIcon } from '../../components/icons';
 import { estimateErrorMessage, type AiEstimate } from '../../domain/aiEstimate';
 import { requestEstimate, type EstimateInput } from './requestEstimate';
 import { shrinkImage } from './shrinkImage';
@@ -7,13 +7,15 @@ import styles from './AddEntryForm.module.css';
 
 interface Props {
   onEstimate: (estimate: AiEstimate) => void;
+  onScan: () => void;
+  onOpenSaved: () => void;
 }
 
 /**
- * "Describe it": type what you ate, or take a photo of it, and get calories + macros filled into the
- * form for review. Text typed before taking a photo is sent along as details ("large bowl", "no dressing").
+ * The quick ways to fill the add form: scan a barcode, photograph the meal, pick a saved food, or
+ * describe it in words. Text typed before taking a photo is sent along as details ("large bowl").
  */
-export function DescribeFood({ onEstimate }: Props) {
+export function DescribeFood({ onEstimate, onScan, onOpenSaved }: Props) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
@@ -69,6 +71,20 @@ export function DescribeFood({ onEstimate }: Props) {
 
   return (
     <div className={styles.describe}>
+      <div className={styles.sources}>
+        <button type="button" className={styles.source} disabled={busy} onClick={onScan}>
+          <BarcodeIcon size={22} />
+          Scan barcode
+        </button>
+        <button type="button" className={styles.source} disabled={busy} onClick={() => fileRef.current?.click()}>
+          <CameraIcon size={22} />
+          Snap a photo
+        </button>
+        <button type="button" className={styles.source} onClick={onOpenSaved}>
+          <SavedIcon size={22} />
+          Saved foods
+        </button>
+      </div>
       <label htmlFor={id} className="visually-hidden">
         Describe what you ate
       </label>
@@ -76,7 +92,7 @@ export function DescribeFood({ onEstimate }: Props) {
         <input
           id={id}
           className="input"
-          placeholder="Describe it, e.g. 2 eggs and toast"
+          placeholder="Or describe what you ate"
           value={text}
           maxLength={300}
           autoComplete="off"
@@ -91,16 +107,6 @@ export function DescribeFood({ onEstimate }: Props) {
             }
           }}
         />
-        <button
-          type="button"
-          className={`btn btn-outline ${styles.photoBtn}`}
-          aria-label="Estimate from a photo"
-          title="Estimate from a photo"
-          disabled={busy}
-          onClick={() => fileRef.current?.click()}
-        >
-          <CameraIcon size={20} />
-        </button>
         <input
           ref={fileRef}
           type="file"

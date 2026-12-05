@@ -22,6 +22,8 @@
   --bg: #f4f5f7;
   --surface: #ffffff;
   --surface-2: #eef0f3;
+  /* The selected option of a segmented control: raised above its track. */
+  --segment-on: #ffffff;
   --text: #14171c;
   --text-muted: #59606b;
   --border: #e1e4e8;
@@ -59,6 +61,7 @@
     --bg: #0e1013;
     --surface: #171a1f;
     --surface-2: #20242a;
+    --segment-on: #363c46;
     --text: #eceef1;
     --text-muted: #a3aab5;
     --border: #2b3038;
@@ -93,6 +96,7 @@
   --bg: #0e1013;
   --surface: #171a1f;
   --surface-2: #20242a;
+  --segment-on: #363c46;
   --text: #eceef1;
   --text-muted: #a3aab5;
   --border: #2b3038;
