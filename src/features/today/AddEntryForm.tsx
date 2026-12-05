@@ -7,7 +7,9 @@ import { saveAsFood } from '../../db/savedFoodsRepo';
 import { defaultMealFor } from '../../domain/meals';
 import { MAX_NAME_LENGTH } from '../../domain/constants';
 import type { Meal } from '../../domain/types';
-import { EMPTY_MACRO_FORM, validateEntryForm, type MacroErrors, type MacroForm } from '../../domain/validation';
+import { EMPTY_MACRO_FORM, macrosToForm, validateEntryForm, type MacroErrors, type MacroForm } from '../../domain/validation';
+import type { AiEstimate } from '../../domain/aiEstimate';
+import { DescribeFood } from './DescribeFood';
 import { MEAL_OPTIONS } from './mealOptions';
 import styles from './AddEntryForm.module.css';
 
@@ -28,6 +30,8 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
   const [alsoSave, setAlsoSave] = useState(false);
   const [nameError, setNameError] = useState<string>();
   const caloriesRef = useRef<HTMLInputElement>(null);
+  /** The AI estimate currently filled into the form, shown so its assumptions can be checked. */
+  const [estimate, setEstimate] = useState<AiEstimate | null>(null);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -50,6 +54,7 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
     setForm(EMPTY_MACRO_FORM);
     setErrors({});
     setAlsoSave(false);
+    setEstimate(null);
     caloriesRef.current?.focus();
 
     addEntry({ date, meal, name: snapshot.name, ...result.macros })
@@ -76,6 +81,15 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
           From saved foods
         </button>
       </div>
+      <DescribeFood
+        onEstimate={(est) => {
+          setEstimate(est);
+          if (est.name) setName(est.name);
+          setForm(macrosToForm(est.macros));
+          setErrors({});
+          setNameError(undefined);
+        }}
+      />
       <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <SegmentedControl label="Meal" hideLabel size="sm" options={MEAL_OPTIONS} value={meal} onChange={setMeal} />
         <TextField
@@ -89,6 +103,13 @@ export function AddEntryForm({ date, pastDayLabel, proteinOnly, onOpenSaved }: P
           error={nameError}
           onChange={(e) => setName(e.target.value)}
         />
+        {estimate && (
+          <div className={styles.aiNote} role="status">
+            <strong>AI estimate: check the numbers before adding.</strong>
+            {estimate.items.length > 0 && <span>{estimate.items.join(' · ')}</span>}
+            {estimate.note && <span className={styles.aiNoteMuted}>{estimate.note}</span>}
+          </div>
+        )}
         <MacroInputs
           layout="row"
           form={form}

@@ -10,6 +10,7 @@ local-first: everything is also kept in IndexedDB on the device, so it opens ins
 
 - **Accounts & sync**: email + password accounts (sign up with email confirmation, forgot password). You stay signed in until you tap Sign out. Changes sync automatically in the background, and Settings shows the sync status. Data already on a device is added to the account at first sign-in.
 - **Today**: calories eaten vs goal with a progress ring and calories remaining, plus bars for protein, carbs and fat. A subtle green "Goal hit" for protein; amber (never red) when over a limit.
+- **Describe it (AI)**: type "2 eggs and a slice of toast" and the AI fills in calories and macros for you to check before adding. Free Gemini API via a Supabase Edge Function; 50 estimates per user per day. Setup in [SUPABASE.md](SUPABASE.md#ai-estimates-describe-it).
 - **Fast logging**: only calories are required. The meal defaults from the time of day and the numeric keypad opens on phones. After Add, the form clears and refocuses for the next entry.
 - **Day list** grouped by meal, with times and per-meal subtotals. Tap to edit; delete with a 5-second Undo.
 - **Any day**: ‹ › arrows, a date picker, and a Today button. Log or edit past days.
@@ -56,7 +57,7 @@ npm run preview    # http://localhost:4173
 npm test
 ```
 
-99 unit tests cover sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
+105 unit tests cover AI estimate parsing, sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
 input validation, history stats, backup validation, merge/replace planning, and the IndexedDB repositories
 (via `fake-indexeddb`, including a full export → JSON → import round trip). Tests run in `America/New_York` (set
 in `vite.config.ts`) so DST cases are deterministic on any machine.
@@ -87,7 +88,7 @@ src/
   sync/         sync engine (push/pull/linking), scheduler, Supabase client
   features/     today/ saved/ history/ settings/
 public/icons/   SVG sources + generated PNG icons
-supabase/       schema.sql: the records table + Row Level Security
+supabase/       schema.sql (records table + RLS, AI usage counter), functions/estimate-macros (AI edge function)
 scripts/        generate-icons.mjs
 ```
 

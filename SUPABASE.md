@@ -78,3 +78,60 @@ A build without them shows an "Accounts aren't set up" screen instead of the app
   offline in the meantime.
 - **Seeing your data**: **Table Editor → records**. Deleting a user under **Authentication → Users** deletes their
   records too.
+
+---
+
+# AI estimates ("Describe it")
+
+The add form has a **Describe it** box: type "2 eggs and a slice of toast" and the AI fills in the calories and macros
+for you to check before tapping Add. It runs on Google's free Gemini API through a small Supabase Edge Function, which
+keeps the Gemini key secret and allows each signed-in user 50 estimates a day.
+
+Until it's set up, the box just says it couldn't get an estimate. The rest of the app works as before.
+
+## 1. Update the database
+
+**SQL Editor → New query** → paste the whole of [`supabase/schema.sql`](supabase/schema.sql) again → **Run**.
+It's safe to re-run; this adds the `ai_usage` table that counts estimates per user per day.
+
+## 2. Get a free Gemini API key
+
+1. Go to <https://aistudio.google.com/apikey> and sign in with a Google account.
+2. **Create API key**. No credit card is needed for the free tier.
+3. Copy the key. Don't paste it anywhere except step 3. **Don't send it to me.**
+
+Free-tier note: Google may use what's sent on the free tier to improve its products. Here that's only the food
+descriptions people type.
+
+## 3. Store the key in Supabase
+
+**Edge Functions → Secrets** (or *Project Settings → Edge Functions*) → **Add new secret**:
+
+- Name: `GEMINI_API_KEY`
+- Value: the key from step 2
+
+Optional secrets: `AI_DAILY_LIMIT` (estimates per user per day, default 50) and `GEMINI_MODEL`
+(default `gemini-3.5-flash-lite`; change it if Google retires that model).
+
+## 4. Deploy the function
+
+**Edge Functions → Deploy a new function → Via Editor**:
+
+1. Name it exactly `estimate-macros`.
+2. Replace the example code with the whole of
+   [`supabase/functions/estimate-macros/index.ts`](supabase/functions/estimate-macros/index.ts).
+3. **Deploy**.
+4. Open the function's **Details / Settings** and turn **off** "Enforce JWT verification" (or "Verify JWT"), then save.
+   The function checks the sign-in itself, in a way that works with the new publishable keys.
+
+Alternative from PowerShell (opens a browser to log in to Supabase):
+
+```powershell
+npx supabase login
+```
+
+```powershell
+npx supabase functions deploy estimate-macros --project-ref xvzyxcwapiddyipkwcdo --no-verify-jwt
+```
+
+Then tell me it's deployed and I'll check it responds.

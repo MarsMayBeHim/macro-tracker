@@ -59,3 +59,35 @@ drop trigger if exists records_touch on public.records;
 create trigger records_touch
   before insert or update on public.records
   for each row execute function public.records_touch_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- AI estimates ("Describe it"): a per-user daily counter, so one account can't use up the
+-- free Gemini quota. Only the function below can change it; users can't read or reset it directly.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.ai_usage (
+  user_id uuid    not null references auth.users (id) on delete cascade,
+  day     date    not null default (now() at time zone 'utc')::date,
+  count   integer not null default 0,
+  primary key (user_id, day)
+);
+
+alter table public.ai_usage enable row level security;
+revoke all on public.ai_usage from anon, authenticated;
+
+-- Adds one use for the calling user today and returns today's total. The edge function compares it
+-- with its limit. Calling this directly only uses up your own quota.
+create or replace function public.use_ai_quota()
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.ai_usage (user_id, day, count)
+  values (auth.uid(), (now() at time zone 'utc')::date, 1)
+  on conflict (user_id, day) do update set count = public.ai_usage.count + 1
+  returning count;
+$$;
+
+revoke all on function public.use_ai_quota() from public, anon;
+grant execute on function public.use_ai_quota() to authenticated;

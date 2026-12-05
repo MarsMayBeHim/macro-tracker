@@ -14,7 +14,9 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | 8. Polish + docs | ✅ |
 | Follow-up: finishing work + deploy | ✅ |
 | Follow-up: goal calculator | ✅ |
-| Follow-up: accounts & sync (Supabase) | ✅ built · ⏳ waiting on your Supabase project to go live |
+| Follow-up: accounts & sync (Supabase) | ✅ live |
+| Follow-up: password reset fix | ✅ live |
+| Follow-up: AI "Describe it" estimates | ✅ built · ⏳ needs your Gemini key + function deploy |
 
 ## What's done
 
@@ -73,9 +75,18 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - `supabase/schema.sql` (records table, RLS, server timestamps) and SUPABASE.md setup guide. Deploy workflow reads the two repository variables and fails early without them.
 - Verified in the browser against an unreachable dummy server: setup screen without config, sign-in screen and network error, pre-account data notice, expired-link message, first-sync failure screen, Account section in the "sign in again" state with the tab dot, sign-out warning with the unsynced count, and sign-out clearing the device.
 
+### Follow-up: password reset fix
+- Reset links now open "Choose a new password": Supabase announces recovery before React mounts, so it's captured when the client is created (and from the link's `type=recovery`). The sheet waits for the session and needs an explicit "Skip for now".
+
+### Follow-up: AI "Describe it"
+- Describe box on the add form → `estimate-macros` edge function → Gemini (free tier, JSON mode) → validated estimate fills name + numbers, with the assumed items and a note shown until Add.
+- Per-user daily limit (`ai_usage` + `use_ai_quota()`, only changeable through the function), sign-in checked inside the function, CORS limited to the app's origins.
+- Verified in the browser with the network request stubbed: form fill, note, Add logs the values and clears the note, daily-limit and not-deployed messages. Not yet run against real Gemini.
+
 ## What's tested
 
-**Automated: 99 Vitest tests, all passing**
+**Automated: 105 Vitest tests, all passing**
+- AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`)
 - Sync engine with two simulated devices and an in-memory server: data moves between devices, edits/deletes propagate, pending local edits win, erase-all propagates, first-sign-in linking (pre-account data uploaded, account settings win, defaults never uploaded), failed push keeps the queue, an edit during a push isn't lost, paging + cursor, malformed records skipped, account switch and sign-out clear the device without queuing deletes (`syncEngine.test.ts`)
 - Outbox: queued once per row, increasing stamps, multi-table transactions, `clear()`, silent writes, rollback with the transaction (`outbox.test.ts`)
 - Goal calculator: BMR formula, activity/goal factors, protein cap, calorie floor, unit conversion, form parsing, unit switching, profile sanitizing (`goalCalculator.test.ts`)
@@ -94,7 +105,8 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Subpath build `/macro-tracker/`: all asset URLs, manifest `start_url`/`scope`/`id` correct.
 
 ## What's left / not verified
-- **Accounts against the real Supabase project**: waiting on the project URL + publishable key (SUPABASE.md). Sign-up email, confirmation link, cross-device sync and password reset get tested live once it's connected.
+- **AI estimates against real Gemini**: needs the Gemini key and the function deployed (SUPABASE.md → AI estimates).
+- **Cross-device sync on real phones** hasn't been confirmed by you yet.
 - **Not tested on a real iPhone or Android device**: no device was available. See MORNING.md for the checklist.
 - Offline mode on the *live* site isn't separately tested (the same build was verified offline locally under `vite preview`).
 

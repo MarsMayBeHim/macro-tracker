@@ -105,3 +105,15 @@ Short notes on non-obvious choices. Newest phase at the bottom.
 - **Config through `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`**: `.env.local` locally, GitHub repository *variables* for the deploy. Both are public by design (they ship in the bundle); RLS is the protection. The workflow fails early if they're missing, so a misconfigured build never replaces a working deployment.
 - **Backup reminder removed** (the dot on the Settings tab and the 7-day note): with sync, the file export is optional. Export/import stays, mainly for portability and for importing pre-accounts backups. The tab dot now means "sign in again to sync".
 - **IndexedDB version 2** adds `outbox` and `syncState`; the backup file format (`SCHEMA_VERSION`) is unchanged because neither is exported.
+
+## Follow-up — Password reset fix
+- Supabase emits `PASSWORD_RECOVERY` on a `setTimeout` right after reading the reset link, but the app only mounts React after loading IndexedDB, so a listener added in a component missed it. It's now captured in `sync/supabase.ts` (a listener registered right after `createClient`, plus the link's `type=recovery` read before Supabase clears the URL), and read as plain state so React StrictMode's double render can't consume it.
+
+## Follow-up — AI "Describe it"
+- **Gemini free tier through a Supabase Edge Function.** Free, and the key never reaches the browser. The function checks the caller's Supabase session itself (deployed with `--no-verify-jwt`, because the gateway's JWT check doesn't work with the new publishable keys), so only your users can spend your quota.
+- **Per-user daily limit** in Postgres: `use_ai_quota()` is `security definer` and increments-and-returns in one statement; the table has no grants, so users can't read or reset their counter. Calling the function directly only burns your own quota.
+- **Model `gemini-3.5-flash-lite`**: stable, free, minimal thinking by default (fast). Overridable with the `GEMINI_MODEL` secret, so a model retirement doesn't need a redeploy of the app.
+- **JSON mode without a response schema.** The docs I could read didn't settle the current schema field name for `generateContent`, so the prompt specifies the shape and both the function and the app validate it. The app's `parseEstimate` treats the answer as untrusted: finite, non-negative numbers, rounded like typed values, capped at entry limits.
+- **Review, never auto-log.** The estimate fills the normal add form and shows the assumed items and note; you edit and tap Add. AI estimates are often off on portions.
+- **One-shot estimate, not per-ingredient lookups** (for example AI parsing plus the USDA database). Much simpler; can be added later if estimates feel off.
+- Prompt injection is low-stakes here (the only output is five numbers and short text, all validated), but the prompt still tells the model to treat the description as data.

@@ -50,3 +50,43 @@
   flex: 1;
   max-width: 200px;
 }
+
+.describe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.describeRow {
+  display: flex;
+  gap: 8px;
+}
+
+.describeRow .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.estimateBtn {
+  padding: 0 12px;
+  color: var(--brand);
+}
+
+.aiNote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  font-size: 14px;
+}
+
+.aiNote strong {
+  font-weight: 600;
+}
+
+.aiNoteMuted {
+  color: var(--text-muted);
+}
