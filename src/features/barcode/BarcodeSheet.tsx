@@ -10,6 +10,7 @@ import {
   scaleProduct,
   type Product,
 } from '../../domain/openFoodFacts';
+import { ENTRY_LIMITS } from '../../domain/constants';
 import type { Macros } from '../../domain/types';
 import { LOOKUP_ERRORS, requestProduct } from './requestProduct';
 import { getDetector, lookupCode } from './scanner';
@@ -190,14 +191,13 @@ function TypedCode({ disabled, onSubmit }: { disabled: boolean; onSubmit: (code:
   );
 }
 
-type Amount = 'serving' | '100' | 'custom';
+type Amount = 'serving' | 'pack' | '100' | 'custom';
 
 function ProductCard({ product, onUse, onRescan }: { product: Product; onUse: (f: AiEstimate) => void; onRescan: () => void }) {
   const u = product.unit;
   const options = [
-    ...(product.perServing
-      ? [{ value: 'serving' as const, label: '1 serving' }]
-      : []),
+    ...(product.perServing ? [{ value: 'serving' as const, label: '1 serving' }] : []),
+    ...(product.per100 && product.packageGrams ? [{ value: 'pack' as const, label: 'Whole pack' }] : []),
     ...(product.per100 ? [{ value: '100' as const, label: `100 ${u}` }, { value: 'custom' as const, label: 'Other' }] : []),
   ];
   const [amount, setAmount] = useState<Amount>(options[0]!.value);
@@ -207,26 +207,50 @@ function ProductCard({ product, onUse, onRescan }: { product: Product; onUse: (f
 
   let macros: Macros | null = null;
   let note = '';
+  /** Grams being logged when it's based on per-100 values, to spot more than one entry can hold. */
+  let basisGrams: number | null = null;
   if (amount === 'serving' && product.perServing) {
     macros = product.perServing;
     note = `1 serving${product.servingLabel ? ` (${product.servingLabel})` : ''}`;
+  } else if (amount === 'pack' && product.per100 && product.packageGrams) {
+    basisGrams = product.packageGrams;
+    macros = scaleProduct(product.per100, product.packageGrams);
+    note = `Whole pack (${product.packageLabel || `${fmt(product.packageGrams)} ${u}`})`;
   } else if (amount === '100' && product.per100) {
     macros = product.per100;
     note = `100 ${u}`;
   } else if (amount === 'custom' && product.per100 && customOk) {
+    basisGrams = grams;
     macros = scaleProduct(product.per100, grams);
     note = `${fmt(grams)} ${u}`;
   }
+
+  // Per-entry limits (e.g. 5,000 cal) would silently cap a big pack: say so instead.
+  const tooBig =
+    basisGrams !== null && product.per100 !== null && (product.per100.calories * basisGrams) / 100 > ENTRY_LIMITS.calories;
+  if (tooBig) macros = null;
 
   return (
     <div className={styles.product}>
       <div>
         <p className={styles.productName}>{product.name || 'Unnamed product'}</p>
         <p className={styles.productMeta}>
-          {[product.brand, product.servingLabel && `Serving ${product.servingLabel}`].filter(Boolean).join(' · ')}
+          {[
+            product.brand,
+            product.servingLabel && `Serving ${product.servingLabel}`,
+            product.packageLabel && `Pack ${product.packageLabel}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       </div>
-      <SegmentedControl label="How much?" options={options} value={amount} onChange={setAmount} />
+      <SegmentedControl
+        label="How much?"
+        options={options}
+        value={amount}
+        onChange={setAmount}
+        size={options.length > 3 ? 'sm' : 'md'}
+      />
       {amount === 'custom' && (
         <NumberField
           label="Amount"
@@ -237,6 +261,12 @@ function ProductCard({ product, onUse, onRescan }: { product: Product; onUse: (f
           autoFocus
           enterKeyHint="done"
         />
+      )}
+      {tooBig && (
+        <p className="field-error" role="alert">
+          That's more than {ENTRY_LIMITS.calories.toLocaleString()} cal, the most one entry can hold.{' '}
+          {amount === 'custom' ? 'Enter a smaller amount.' : 'Choose Other and log part of it.'}
+        </p>
       )}
       <dl className={styles.nutrition} aria-live="polite">
         <div className={styles.kcal}>

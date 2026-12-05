@@ -18,11 +18,31 @@ export interface Product {
   servingLabel: string;
   /** Grams (or ml) in one serving, when known. */
   servingGrams: number | null;
+  /** Grams (or ml) in the whole pack, when known. */
+  packageGrams: number | null;
+  /** e.g. "500 g", "6 x 330 ml". */
+  packageLabel: string;
   /** 'ml' for drinks, so amounts read "per 100 ml". */
   unit: 'g' | 'ml';
 }
 
-export const OFF_FIELDS = 'product_name,brands,serving_size,serving_quantity,nutriments,quantity';
+export const OFF_FIELDS = 'product_name,brands,serving_size,serving_quantity,nutriments,quantity,product_quantity,product_quantity_unit';
+
+const TO_BASE: Record<string, number> = { mg: 0.001, g: 1, kg: 1000, ml: 1, cl: 10, dl: 100, l: 1000 };
+
+/** Pack size in g or ml: the numeric field when given, else read from text like "1.5 kg", "33 cl" or "6 x 330 ml". */
+export function packageSize(productQuantity: unknown, unit: unknown, quantityText: string): number | null {
+  const n = num(productQuantity);
+  if (n !== null && n > 0) {
+    const factor = typeof unit === 'string' ? (TO_BASE[unit.toLowerCase()] ?? 1) : 1;
+    return round1(n * factor);
+  }
+  const m = /(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(mg|kg|g|ml|cl|dl|l)\b/i.exec(quantityText);
+  if (!m) return null;
+  const count = m[1] ? Number(m[1]) : 1;
+  const size = Number(m[2]!.replace(',', '.')) * TO_BASE[m[3]!.toLowerCase()]!;
+  return size > 0 ? round1(count * size) : null;
+}
 
 /** True for EAN-8, UPC-A (12), EAN-13 and GTIN-14 codes with a valid check digit. */
 export function isValidBarcode(code: string): boolean {
@@ -89,6 +109,9 @@ export function parseProduct(json: unknown, barcode: string): ProductResult {
   if (!perServing && per100 && servingGrams) perServing = scaleProduct(per100, servingGrams);
   if (!per100 && !perServing) return { ok: false, error: 'no_nutrition' };
   const servingLabel = text(p.serving_size, 40);
+  // EU packs add the "℮" (estimated quantity) mark, often typed as a trailing "e": drop it.
+  const packageLabel = text(p.quantity, 40).replace(/\s+[℮e]$/i, '');
+  const packageGrams = packageSize(p.product_quantity, p.product_quantity_unit, packageLabel);
   const isDrink = /\bml\b|\bcl\b|\bl\b/i.test(`${servingLabel} ${text(p.quantity, 40)}`);
   return {
     ok: true,
@@ -100,6 +123,8 @@ export function parseProduct(json: unknown, barcode: string): ProductResult {
       perServing,
       servingLabel: servingLabel || (servingGrams ? `${servingGrams} ${isDrink ? 'ml' : 'g'}` : ''),
       servingGrams,
+      packageGrams,
+      packageLabel: packageLabel || (packageGrams ? `${packageGrams} ${isDrink ? 'ml' : 'g'}` : ''),
       unit: isDrink ? 'ml' : 'g',
     },
   };

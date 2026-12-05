@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanBarcode, isValidBarcode, parseProduct, productEntryName, scaleProduct } from './openFoodFacts';
+import { cleanBarcode, isValidBarcode, packageSize, parseProduct, productEntryName, scaleProduct } from './openFoodFacts';
 
 describe('isValidBarcode', () => {
   it('accepts real EAN-13, UPC-A and EAN-8 codes', () => {
@@ -24,7 +24,7 @@ const cereal = {
     brands: 'Acme Foods, Acme',
     serving_size: '45 g',
     serving_quantity: 45,
-    quantity: '500 g',
+    quantity: '500 g ℮',
     nutriments: {
       'energy-kcal_100g': 450,
       proteins_100g: 9.5,
@@ -41,7 +41,14 @@ describe('parseProduct', () => {
     const res = parseProduct(cereal, '5000112637922');
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.product).toMatchObject({ name: 'Crunchy Oat Granola', brand: 'Acme Foods', servingLabel: '45 g', unit: 'g' });
+    expect(res.product).toMatchObject({
+      name: 'Crunchy Oat Granola',
+      brand: 'Acme Foods',
+      servingLabel: '45 g',
+      unit: 'g',
+      packageGrams: 500,
+      packageLabel: '500 g',
+    });
     expect(res.product.per100).toEqual({ calories: 450, protein: 9.5, carbs: 62, fat: 17.2, fiber: 7, sugar: 21.3 });
     expect(res.product.perServing).toEqual({ calories: 203, protein: 4.3, carbs: 27.9, fat: 7.7, fiber: 3.2, sugar: 9.6 });
   });
@@ -93,9 +100,32 @@ describe('scaleProduct and productEntryName', () => {
     });
   });
   it('adds the brand unless the name already has it', () => {
-    const base = { barcode: '1', per100: null, perServing: null, servingLabel: '', servingGrams: null, unit: 'g' as const };
+    const base = {
+      barcode: '1',
+      per100: null,
+      perServing: null,
+      servingLabel: '',
+      servingGrams: null,
+      packageGrams: null,
+      packageLabel: '',
+      unit: 'g' as const,
+    };
     expect(productEntryName({ ...base, name: 'Oat Granola', brand: 'Acme' })).toBe('Acme Oat Granola');
     expect(productEntryName({ ...base, name: 'Acme Oat Granola', brand: 'Acme' })).toBe('Acme Oat Granola');
     expect(productEntryName({ ...base, name: '', brand: '' })).toBe('Scanned product');
+  });
+});
+
+describe('packageSize', () => {
+  it('uses the numeric pack size, converting the unit', () => {
+    expect(packageSize(400, 'g', '')).toBe(400);
+    expect(packageSize('1.5', 'kg', '')).toBe(1500);
+    expect(packageSize(33, 'cl', '')).toBe(330);
+  });
+  it('reads the pack size from text when there is no number', () => {
+    expect(packageSize(undefined, undefined, '1,5 kg')).toBe(1500);
+    expect(packageSize(null, null, '6 x 330 ml')).toBe(1980);
+    expect(packageSize(null, null, '2 l')).toBe(2000);
+    expect(packageSize(null, null, '12 bars')).toBeNull();
   });
 });

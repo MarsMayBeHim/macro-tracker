@@ -100,11 +100,12 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - "Scan barcode" on the add card → camera sheet (or type the code) → Open Food Facts → choose amount → fills the form for review.
 - Verified in the browser: the camera is blocked in the test browser and the sheet says so and offers typing; a wrong check digit is caught; a real lookup (a well-known spread, by its barcode) returned name, brand and per-100 g nutrition; a 15 g custom amount filled the form correctly with a "Scanned" note. The scanner engine itself (ZXing WASM, loaded from the app's own files) decoded two generated EAN-13 barcodes in ~30 ms. Production build: scanner JS and WASM are separate lazy files and the WASM isn't precached.
 - Today and Settings re-laid out (compact nutrient grid, water under the summary, source buttons, Tracking card); checked at 375px in dark and light.
+- Whole pack option: checked with a 400 g jar (2,156 cal, fills the form with "Whole pack (400 g)") and a 330 ml can (offers 1 serving and Whole pack); 1,000 g of the jar is blocked with a message instead of being capped.
 - **Not yet tried with a real phone camera.**
 
 ## What's tested
 
-**Automated: 136 Vitest tests, all passing**
+**Automated: 138 Vitest tests, all passing**
 - Barcode: check digits, cleaning typed codes, UPC-E expansion, 13-digit lookup form, Open Food Facts parsing (derived per-serving values, kJ, drinks, missing products and nutrition, junk and absurd numbers), scaling, entry names (`openFoodFacts.test.ts`, `scanner.test.ts`)
 - Carry-over: both / leftovers / overage modes, unlogged days, no snowballing, the half-goal cap (`carryOver.test.ts`); water units, quick amounts, parsing (`water.test.ts`); water syncing between devices and not blocking other syncs when the server doesn't accept it yet (`syncEngine.test.ts`); water and fiber/sugar in backups (`backup.test.ts`)
 - AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`); photo resize sizing (`shrinkImage.test.ts`)
