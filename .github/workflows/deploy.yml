@@ -28,7 +28,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Build
+        env:
+          # Repository variables (Settings → Secrets and variables → Actions → Variables). Both are public
+          # values that end up in the JS bundle anyway; see SUPABASE.md. Never put the secret key here.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          # Without them the app can't sign anyone in; fail here so the current deployment stays up.
+          if [[ -z "$VITE_SUPABASE_URL" || -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]]; then
+            echo "::error::Set the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY repository variables (see SUPABASE.md)."
+            exit 1
+          fi
           # Project sites live at https://<user>.github.io/<repo>/ ; user sites (<user>.github.io) at the root.
           REPO="${{ github.event.repository.name }}"
           if [[ "$REPO" == *.github.io ]]; then export BASE_PATH="/"; else export BASE_PATH="/$REPO/"; fi

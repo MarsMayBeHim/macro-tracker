@@ -1,5 +1,9 @@
 # Good morning ☀️
 
+> **Update: accounts.** The app now has email + password accounts with sync (Supabase). To turn them on, follow
+> [SUPABASE.md](SUPABASE.md) (about 5 minutes) and send me the Project URL and publishable key. Your data already on
+> your phone is uploaded to your account the first time you sign in there. Details in DECISIONS.md → *Accounts & sync*.
+
 All 8 phases are done, with one commit per phase. `npm run build`, `npm test` (68 tests) and the type checker all pass.
 
 **It's live: https://marsmaybehim.github.io/macro-tracker/** (code: https://github.com/MarsMayBeHim/macro-tracker). Every push to `main` tests and

@@ -45,8 +45,8 @@ export function StorageSection() {
       {state === 'denied' && (
         <>
           <p className={styles.text}>
-            The browser may clear data from sites you rarely use when the device runs low on space. Installing the
-            app to your Home Screen usually fixes this. Regular backups are the real safety net.
+            When the device runs low on space, the browser may clear this device's copy of your data. Installing the
+            app to your Home Screen usually prevents this. Synced data is safe in your account either way.
           </p>
           <button
             type="button"
@@ -58,7 +58,7 @@ export function StorageSection() {
         </>
       )}
       {state === 'granted' && (
-        <p className={styles.text}>The browser won't clear your data automatically. Backups are still a good idea.</p>
+        <p className={styles.text}>The browser won't clear this device's copy of your data, including changes that haven't synced yet.</p>
       )}
     </section>
   );

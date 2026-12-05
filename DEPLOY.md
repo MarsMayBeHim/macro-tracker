@@ -3,6 +3,9 @@
 > **Status: deployed** to GitHub Pages at **https://marsmaybehim.github.io/macro-tracker/**
 > (repo: https://github.com/MarsMayBeHim/macro-tracker). Every push to `main` runs the tests, rebuilds and redeploys
 > automatically. You only need the sections below to set it up somewhere else, or for the phone install steps.
+>
+> **Accounts**: the build needs the `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` repository variables
+> ([SUPABASE.md](SUPABASE.md)). Without them the workflow stops before deploying, so the current site stays up.
 
 The app is a static site (HTML/JS/CSS + service worker), so any static host works. It **must be served over
 HTTPS**: service workers, install-to-home-screen and persistent storage only work on HTTPS (or `localhost`).
@@ -18,9 +21,9 @@ HTTPS**: service workers, install-to-home-screen and persistent storage only wor
 All three give free HTTPS. I recommend **GitHub Pages** because the deploy pipeline is ready and it runs the tests
 before every deploy.
 
-> ⚠️ **Pick your final URL before you start logging.** Browser storage is per *origin* (scheme + host + port).
-> If you later move from `github.io` to `netlify.app` (or a custom domain), the installed app at the new address
-> starts empty. Moving is fine, just **Export** on the old one and **Import** on the new one.
+> **Moving to another URL** (another host or a custom domain): your data is in your Supabase account, so just sign
+> in at the new address. Add the new URL to Supabase → Authentication → URL Configuration (Site URL + Redirect URLs),
+> or the email links will point to the old one. Other hosts need the same two `VITE_SUPABASE_*` build variables.
 
 ---
 
@@ -75,10 +78,12 @@ output `dist`) → Deploy. No base path needed.
 3. Tap the **Share** button (square with an up arrow) → scroll down → **Add to Home Screen**.
 4. Keep the name **Macros** → **Add**.
 5. Open it from the Home Screen icon. It runs full-screen, without Safari's bars.
-6. In the app: Settings → Storage should say **Persistent ✓** (Safari grants this to Home Screen apps).
-   Then Settings → Backup → **Export backup** → *Save to Files* once to check backups work.
+6. Sign in (or create your account). You stay signed in from then on.
+7. In the app: Settings → Account should say **Up to date ✓**, and Settings → Storage **Persistent ✓** (Safari grants
+   this to Home Screen apps).
 
-Note: on iPhone, the Home Screen app and the Safari tab have **separate storage**. Log from the installed app.
+Note: on iPhone, the Home Screen app and the Safari tab have **separate storage**, so you sign in once in each. Email
+links (confirm account, reset password) open in Safari; after confirming, come back to the installed app and sign in.
 
 ## Install on Android (Chrome)
 

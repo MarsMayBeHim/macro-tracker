@@ -53,20 +53,12 @@ export function BackupSection() {
   return (
     <section className={`card ${styles.section}`} aria-labelledby="backup-heading">
       <h2 id="backup-heading" className="section-title">
-        Backup
+        Export & import
       </h2>
       <p className={styles.text}>
-        Your data lives only on this device. Export a backup now and then (save it to Files, iCloud Drive or Google
-        Drive) so you can restore it if you switch phones or clear your browser.
+        Your data is saved to your account automatically. You can also export a copy as a file to keep, or import one
+        (for example a backup from before accounts).
       </p>
-
-      {status.due && (
-        <div className={styles.reminder} role="note">
-          {status.daysSince === null
-            ? "You haven't exported a backup yet. It only takes a second."
-            : `It's been ${status.daysSince} days since your last backup.`}
-        </div>
-      )}
 
       <dl className={styles.facts}>
         <div>

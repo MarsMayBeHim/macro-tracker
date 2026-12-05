@@ -3,6 +3,7 @@ import { useToast } from '../../components/Toast';
 import { useSettings } from '../../db/SettingsContext';
 import { updateSettings } from '../../db/settingsRepo';
 import type { ThemePref } from '../../domain/types';
+import { AccountSection } from './AccountSection';
 import { BackupSection } from './BackupSection';
 import { GoalCalculatorButton } from './GoalCalculatorButton';
 import { GoalsForm } from './GoalsForm';
@@ -23,6 +24,8 @@ export default function SettingsPage() {
   return (
     <div className={styles.page}>
       <h1 className={styles.heading}>Settings</h1>
+
+      <AccountSection />
 
       <section className={`card ${styles.section}`} aria-labelledby="goals-heading">
         <h2 id="goals-heading" className="section-title">
@@ -65,7 +68,7 @@ export default function SettingsPage() {
       <EraseDataSection />
 
       <p className={styles.about}>
-        Macro Tracker v{__APP_VERSION__} · Works offline · No account, no tracking: your data never leaves this device.
+        Macro Tracker v{__APP_VERSION__} · Works offline · Synced to your account · No ads, no tracking.
       </p>
     </div>
   );

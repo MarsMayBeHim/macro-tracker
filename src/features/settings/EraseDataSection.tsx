@@ -17,7 +17,7 @@ export function EraseDataSection() {
       <h2 id="erase-heading" className="section-title">
         Danger zone
       </h2>
-      <p className={styles.text}>Remove all entries, saved foods and settings from this device.</p>
+      <p className={styles.text}>Remove all entries, saved foods and settings from your account, on every device.</p>
       <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>
         Erase all data…
       </button>
@@ -26,8 +26,8 @@ export function EraseDataSection() {
         <div className={styles.importBody}>
           <div className={styles.warnBox}>
             This permanently deletes <strong>{plural(entryCount, 'entry', 'entries')}</strong> and{' '}
-            <strong>{plural(foodCount, 'saved food', 'saved foods')}</strong>, and resets your goals and settings. It can't
-            be undone. Export a backup first if you might want this data again.
+            <strong>{plural(foodCount, 'saved food', 'saved foods')}</strong>, and resets your goals and settings, in your account and on all your
+            devices. It can't be undone. Export a backup first if you might want this data again.
           </div>
           <div className={styles.buttonRow}>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>

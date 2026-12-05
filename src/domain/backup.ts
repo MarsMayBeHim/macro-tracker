@@ -310,3 +310,29 @@ export function backupStatus(lastBackupDate: string | null, hasData: boolean, no
   return { daysSince, due };
 }
 
+
+// ---------------------------------------------------------------------------
+// Sync: records pulled from the account go through the same checks as backups.
+// ---------------------------------------------------------------------------
+
+export type RecordKind = 'entry' | 'savedFood' | 'settings';
+
+/** Validates one synced record's data; returns the cleaned row, or null if it's unusable. */
+export function sanitizeRecord(kind: 'entry', id: string, data: unknown): Entry | null;
+export function sanitizeRecord(kind: 'savedFood', id: string, data: unknown): SavedFood | null;
+export function sanitizeRecord(kind: 'settings', id: string, data: unknown): Settings | null;
+export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | null;
+export function sanitizeRecord(kind: RecordKind, id: string, data: unknown): Entry | SavedFood | Settings | null {
+  const c = new Collector();
+  if (kind === 'settings') {
+    if (id !== 'settings') return null;
+    const s = validateSettings(c, data);
+    if (c.errors.length > 0) return null;
+    // Unlike a backup, synced settings may be the defaults after "Erase all data": keep its first-run flag.
+    const onboarded = isObj(data) && data.onboarded === false ? false : true;
+    return { ...s, onboarded, id: 'settings' };
+  }
+  const row = kind === 'entry' ? validateEntry(c, data, kind) : validateSavedFood(c, data, kind);
+  if (!row || c.errors.length > 0 || row.id !== id) return null;
+  return row;
+}

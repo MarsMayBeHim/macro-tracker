@@ -1,4 +1,9 @@
+import type { ReactNode } from 'react';
 import type { Settings } from './domain/types';
+import type { SyncState } from './db/db';
+import { AccountProvider } from './account/AccountContext';
+import { AuthGate } from './account/AuthGate';
+import { SetPasswordSheet } from './account/SetPasswordSheet';
 import { AppShell } from './app/AppShell';
 import { AppStateProvider } from './app/AppStateContext';
 import { UpdatePrompt } from './app/UpdatePrompt';
@@ -7,26 +12,29 @@ import { useThemeEffect } from './app/useThemeEffect';
 import { ToastProvider } from './components/Toast';
 import { SettingsProvider, useSettings } from './db/SettingsContext';
 
-function ThemedApp() {
+function Themed({ children }: { children: ReactNode }) {
   const settings = useSettings();
   useThemeEffect(settings.theme);
-  return (
-    <>
-      <AppShell />
-      <WelcomeDialog />
-      <UpdatePrompt />
-    </>
-  );
+  return children;
 }
 
-export function App({ initialSettings }: { initialSettings: Settings }) {
+export function App({ initialSettings, initialAccount }: { initialSettings: Settings; initialAccount: SyncState | null }) {
   return (
     <SettingsProvider initial={initialSettings}>
-      <AppStateProvider>
+      <Themed>
         <ToastProvider>
-          <ThemedApp />
+          <AccountProvider initial={initialAccount}>
+            <AuthGate>
+              <AppStateProvider>
+                <AppShell />
+                <WelcomeDialog />
+              </AppStateProvider>
+            </AuthGate>
+            <SetPasswordSheet />
+            <UpdatePrompt />
+          </AccountProvider>
         </ToastProvider>
-      </AppStateProvider>
+      </Themed>
     </SettingsProvider>
   );
 }

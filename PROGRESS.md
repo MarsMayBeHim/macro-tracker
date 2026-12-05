@@ -14,6 +14,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 | 8. Polish + docs | ✅ |
 | Follow-up: finishing work + deploy | ✅ |
 | Follow-up: goal calculator | ✅ |
+| Follow-up: accounts & sync (Supabase) | ✅ built · ⏳ waiting on your Supabase project to go live |
 
 ## What's done
 
@@ -63,9 +64,20 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Profile stored in settings and included in backups (optional, so older backups still import).
 - Verified in the browser: preview numbers match the tests, unit switch converts values, override (protein 128 → 160) is kept, Recalculate updates goals.
 
+### Follow-up: accounts & sync
+- Email + password accounts on Supabase: sign in, create account (email confirmation, resend link), forgot password → set new password, expired-link message.
+- Account required (auth gate); after sign-in, a short "Getting your data…" screen until the first sync, with Try again / Continue offline.
+- Local-first sync: outbox change tracking (Dexie middleware), push/pull with a server cursor, last-write-wins, first-sign-in linking that uploads pre-account data, backoff retries.
+- Stays signed in: no automatic sign-out; a rejected session keeps the data and asks for the password once to resume syncing.
+- Settings → Account: email, last synced, status (up to date / waiting / offline / error / sign in again), Sync now, Sign out (warns about unsynced changes). Tab dot when sign-in is needed.
+- `supabase/schema.sql` (records table, RLS, server timestamps) and SUPABASE.md setup guide. Deploy workflow reads the two repository variables and fails early without them.
+- Verified in the browser against an unreachable dummy server: setup screen without config, sign-in screen and network error, pre-account data notice, expired-link message, first-sync failure screen, Account section in the "sign in again" state with the tab dot, sign-out warning with the unsynced count, and sign-out clearing the device.
+
 ## What's tested
 
-**Automated: 82 Vitest tests, all passing**
+**Automated: 99 Vitest tests, all passing**
+- Sync engine with two simulated devices and an in-memory server: data moves between devices, edits/deletes propagate, pending local edits win, erase-all propagates, first-sign-in linking (pre-account data uploaded, account settings win, defaults never uploaded), failed push keeps the queue, an edit during a push isn't lost, paging + cursor, malformed records skipped, account switch and sign-out clear the device without queuing deletes (`syncEngine.test.ts`)
+- Outbox: queued once per row, increasing stamps, multi-table transactions, `clear()`, silent writes, rollback with the transaction (`outbox.test.ts`)
 - Goal calculator: BMR formula, activity/goal factors, protein cap, calorie floor, unit conversion, form parsing, unit switching, profile sanitizing (`goalCalculator.test.ts`)
 - Daily totals, meal grouping, per-day totals (`totals.test.ts`)
 - Goal progress: limit vs minimum goals, over/hit, zero goals (`totals.test.ts`)
@@ -82,6 +94,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Subpath build `/macro-tracker/`: all asset URLs, manifest `start_url`/`scope`/`id` correct.
 
 ## What's left / not verified
+- **Accounts against the real Supabase project**: waiting on the project URL + publishable key (SUPABASE.md). Sign-up email, confirmation link, cross-device sync and password reset get tested live once it's connected.
 - **Not tested on a real iPhone or Android device**: no device was available. See MORNING.md for the checklist.
 - Offline mode on the *live* site isn't separately tested (the same build was verified offline locally under `vite preview`).
 

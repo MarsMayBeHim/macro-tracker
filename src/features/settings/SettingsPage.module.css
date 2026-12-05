@@ -126,3 +126,23 @@
 .calcTitle {
   font-weight: 600;
 }
+
+.email {
+  word-break: break-all;
+}
+
+.syncLine {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.syncLine[data-tone='ok'] {
+  color: var(--success);
+}
+
+.syncLine[data-tone='warn'] {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--over-soft);
+  color: var(--text);
+}
