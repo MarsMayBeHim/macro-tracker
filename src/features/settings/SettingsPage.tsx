@@ -37,7 +37,7 @@ export default function SettingsPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Settings</h1>
+      <h1 className="page-title">Settings</h1>
 
       <AccountSection />
 

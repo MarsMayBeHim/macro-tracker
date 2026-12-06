@@ -103,9 +103,16 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Whole pack option: checked with a 400 g jar (2,156 cal, fills the form with "Whole pack (400 g)") and a 330 ml can (offers 1 serving and Whole pack); 1,000 g of the jar is blocked with a message instead of being capped.
 - **Not yet tried with a real phone camera.**
 
+### Follow-up: maintenance & deficit, formula audit, cleaner UI
+- Today shows Goal, Eaten and Maintenance next to the ring (now "calories left"), plus a "1,704 cal deficit so far" line. Without a profile it offers "Set up", which opens the calculator with a "Save stats only" option that leaves goals alone.
+- History has an average deficit/surplus tile and a maintenance line on the calories chart. Averages now skip today until it's over.
+- Formula audit: Mifflin-St Jeor, activity factors, calorie floors, protein cap and fiber all match their sources. Sugar was changed (see DECISIONS).
+- UI: one heading style on every screen, sentence-case card titles, softer borderless cards in light mode, each meal as one card, filled source buttons.
+- Checked in the browser at 375px, dark and light, with seeded days. Maintenance 2,759 for 180 cm / 80 kg / 30 / male / moderate (matches the hand calculation); Today 2,759 − 1,055 = 1,704 deficit; History average 2,300 over three finished days gives a 459 deficit with today left out.
+
 ## What's tested
 
-**Automated: 138 Vitest tests, all passing**
+**Automated: 145 Vitest tests, all passing**
 - Barcode: check digits, cleaning typed codes, UPC-E expansion, 13-digit lookup form, Open Food Facts parsing (derived per-serving values, kJ, drinks, missing products and nutrition, junk and absurd numbers), scaling, entry names (`openFoodFacts.test.ts`, `scanner.test.ts`)
 - Carry-over: both / leftovers / overage modes, unlogged days, no snowballing, the half-goal cap (`carryOver.test.ts`); water units, quick amounts, parsing (`water.test.ts`); water syncing between devices and not blocking other syncs when the server doesn't accept it yet (`syncEngine.test.ts`); water and fiber/sugar in backups (`backup.test.ts`)
 - AI estimate parsing: rounding, rejecting bad numbers, caps, calories derived from macros, junk optional fields, error messages (`aiEstimate.test.ts`); photo resize sizing (`shrinkImage.test.ts`)
@@ -117,7 +124,7 @@ All 8 phases are complete, and the app is **deployed at https://marsmaybehim.git
 - Serving multiplier math, custom multiplier parsing, saved-food sort/search/duplicates (`savedFoods.test.ts`)
 - Local-date logic: local vs UTC day, DST transitions, ranges, past-day timestamps, labels (`dates.test.ts`)
 - Input validation and meal defaults (`validation.test.ts`)
-- History series, stats over logged days, axis ticks (`history.test.ts`)
+- History series, stats over finished logged days (today left out), average deficit from the exact mean, axis ticks (`history.test.ts`); maintenance and deficit/surplus (`energy.test.ts`)
 - Backup validation: valid round trip, junk, newer version, field errors with paths, duplicates, error cap, defaults; merge/replace planning; reminder (`backup.test.ts`)
 - IndexedDB repos on fake-indexeddb: settings (incl. erase all), entries CRUD + undo + ranges, saved-food log/undo transaction, full export → JSON → import round trip, merge semantics (`src/db/*.test.ts`)
 

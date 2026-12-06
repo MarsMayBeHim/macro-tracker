@@ -48,6 +48,7 @@ export function GoalsForm({ initial, proteinOnly, submitLabel, onSubmit, seconda
           <NumberField
             key={key}
             label={key === 'sugar' ? 'Sugar limit' : `${MACRO_LABELS[key]} goal`}
+            hint={key === 'sugar' ? 'Total sugar, as labels list it' : undefined}
             unit={MACRO_UNITS[key]}
             value={form[key]}
             onValueChange={(v) => setForm((f) => ({ ...f, [key]: v }))}

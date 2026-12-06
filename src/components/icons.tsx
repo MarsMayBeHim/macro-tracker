@@ -145,3 +145,23 @@ export const BarcodeIcon = (p: IconProps) => (
     <path d="M7.5 8v8M10.5 8v8M13 8v8M16.5 8v8" />
   </Svg>
 );
+
+export const TrendDownIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 7l6 6 4-4 8 8" />
+    <path d="M15 17h6v-6" />
+  </Svg>
+);
+
+export const TrendUpIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 17l6-6 4 4 8-8" />
+    <path d="M15 7h6v6" />
+  </Svg>
+);
+
+export const FlameIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 21c3.9 0 7-2.9 7-6.8 0-3.5-2.4-6-4.3-8.2-.4 2-1.4 3.2-2.7 3.9C12 6.6 10.4 4.2 8.5 3c.3 3-2.5 5.4-3.3 8.1A7 7 0 0 0 12 21Z" />
+  </Svg>
+);

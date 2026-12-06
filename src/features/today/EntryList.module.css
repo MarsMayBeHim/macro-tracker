@@ -4,10 +4,9 @@
   gap: 16px;
 }
 
+/* One card per meal: the meal name and subtotal on top, entries below on hairlines. */
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  overflow: hidden;
   animation: fade-up 0.25s var(--ease);
 }
 
@@ -15,32 +14,30 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 4px;
-}
-
-.groupTitle {
-  font-size: 17px;
-  font-weight: 700;
+  gap: 12px;
+  padding: 14px 16px 8px;
 }
 
 .subtotal {
   font-size: 14px;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.subtotal strong {
+  font-weight: 700;
+  color: var(--text);
 }
 
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
 }
 
 .row {
   display: flex;
   align-items: center;
-}
-
-.row + .row {
   border-top: 1px solid var(--border);
 }
 
@@ -51,7 +48,7 @@
   flex-direction: column;
   gap: 2px;
   min-height: 56px;
-  padding: 10px 4px 10px 14px;
+  padding: 10px 4px 10px 16px;
   border: 0;
   background: transparent;
   text-align: left;

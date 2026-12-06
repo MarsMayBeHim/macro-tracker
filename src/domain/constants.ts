@@ -4,7 +4,7 @@ import type { Goals, Settings } from './types';
 export const SCHEMA_VERSION = 1;
 
 // Fiber ≈ 14 g per 1,000 cal; sugar ≤ 10% of calories (dietary-guideline rules of thumb).
-export const DEFAULT_GOALS: Goals = { calories: 2200, protein: 150, carbs: 220, fat: 70, fiber: 30, sugar: 55 };
+export const DEFAULT_GOALS: Goals = { calories: 2200, protein: 150, carbs: 220, fat: 70, fiber: 30, sugar: 99 };
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'settings',

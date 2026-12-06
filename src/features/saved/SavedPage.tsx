@@ -48,7 +48,7 @@ export default function SavedPage() {
     <div className={styles.page}>
       <div className={styles.headerRow}>
         <div>
-          <h1 className={styles.heading}>Saved foods</h1>
+          <h1 className="page-title">Saved foods</h1>
           <p className={styles.sub}>
             Tap a food to log it to <strong>{dayLabel === 'Today' ? 'today' : dayLabel}</strong>
           </p>

@@ -1,11 +1,12 @@
 import type { Progress } from '../../domain/progress';
 import styles from './Dashboard.module.css';
 
-const SIZE = 132;
-const STROKE = 12;
+const SIZE = 124;
+const STROKE = 11;
 const R = (SIZE - STROKE) / 2;
 const CIRC = 2 * Math.PI * R;
 
+/** Calories left (or over) in the middle; the arc shows how much of the goal is eaten. */
 export function CalorieRing({ progress }: { progress: Progress }) {
   const over = progress.status === 'over';
   return (
@@ -27,8 +28,10 @@ export function CalorieRing({ progress }: { progress: Progress }) {
         />
       </svg>
       <div className={styles.ringCenter}>
-        <span className={`${styles.ringValue} num`}>{Math.round(progress.eaten).toLocaleString()}</span>
-        <span className={styles.ringLabel}>of {Math.round(progress.goal).toLocaleString()}</span>
+        <span className={`${styles.ringValue} num`} data-over={over || undefined}>
+          {Math.round(Math.abs(progress.remaining)).toLocaleString()}
+        </span>
+        <span className={styles.ringLabel}>{over ? 'cal over' : 'cal left'}</span>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { lastNDays } from './dates';
+import { energyBalance, type EnergyBalance } from './energy';
 import { hitsProteinGoal } from './progress';
 import { round1 } from './numbers';
 import type { DayTotal } from './totals';
@@ -21,28 +22,48 @@ export function buildSeries(days: readonly DayTotal[], end: string, count: numbe
 }
 
 export interface RangeStats {
-  /** Days in the range that have at least one entry. */
+  /** Finished days in the range (today excluded) that have at least one entry. */
   loggedDays: number;
   totalDays: number;
+  /** True when today is in the range and has entries: it's left out of the stats until it's over. */
+  todayPending: boolean;
   avgCalories: number;
   avgProtein: number;
   proteinGoalDays: number;
+  /** Average daily deficit/surplus against maintenance; null without a profile or logged days. */
+  avgBalance: EnergyBalance | null;
+}
+
+interface StatsOptions {
+  /** Today's date key: today is still in progress, so it isn't averaged in. */
+  today: string;
+  /** Maintenance calories from the profile, or null when there isn't one. */
+  maintenance: number | null;
 }
 
 /**
- * Averages are over *logged* days only: a day with no entries is missing data,
- * not a 0-calorie day, so counting it would drag averages down misleadingly.
+ * Averages are over *finished, logged* days only. A day with no entries is missing data, not a
+ * 0-calorie day, and today is only partly logged; counting either would make intake look lower
+ * (and a deficit bigger) than it really is.
  */
-export function computeStats(series: readonly SeriesPoint[], goals: Goals): RangeStats {
-  const logged = series.filter((p) => p.calories !== null);
+export function computeStats(
+  series: readonly SeriesPoint[],
+  goals: Goals,
+  { today, maintenance }: StatsOptions,
+): RangeStats {
+  const logged = series.filter((p) => p.calories !== null && p.date !== today);
   const n = logged.length;
   const sum = (key: 'calories' | 'protein') => logged.reduce((acc, p) => acc + (p[key] ?? 0), 0);
+  const avgCalories = n ? Math.round(sum('calories') / n) : 0;
   return {
     loggedDays: n,
     totalDays: series.length,
-    avgCalories: n ? Math.round(sum('calories') / n) : 0,
+    todayPending: series.some((p) => p.date === today && p.calories !== null),
+    avgCalories,
     avgProtein: n ? round1(sum('protein') / n) : 0,
     proteinGoalDays: logged.filter((p) => hitsProteinGoal(p.protein ?? 0, goals.protein)).length,
+    // From the unrounded mean, so the average deficit is exact, not off by the rounding of avgCalories.
+    avgBalance: n && maintenance !== null ? energyBalance(sum('calories') / n, maintenance) : null,
   };
 }
 

@@ -19,7 +19,7 @@ export function DayNav() {
   return (
     <div className={styles.nav}>
       <div className={styles.titles}>
-        <h1 className={styles.title} aria-live="polite">
+        <h1 className={`page-title ${styles.title}`} aria-live="polite">
           {label}
         </h1>
         <p className={styles.sub}>{label === 'Today' || label === 'Yesterday' ? fullDate : 'Viewing a past day'}</p>

@@ -25,10 +25,21 @@
 
 .previewTitle {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--brand);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+}
+
+.previewDivider {
+  align-self: stretch;
+  height: 1px;
+  margin: 10px 0 8px;
+  background: color-mix(in srgb, var(--brand) 20%, transparent);
+}
+
+.previewGoal {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .previewCal {

@@ -36,7 +36,7 @@ export function WaterCard({ date, goal, unit }: Props) {
   return (
     <section className={`card ${styles.card}`} aria-labelledby="water-card-heading">
       <div className={styles.head}>
-        <h2 id="water-card-heading" className={styles.title}>
+        <h2 id="water-card-heading" className={`section-title ${styles.title}`}>
           <DropIcon size={18} className={styles.drop} />
           Water
           {hit && (

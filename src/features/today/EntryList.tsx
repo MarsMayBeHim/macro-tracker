@@ -31,14 +31,14 @@ export function EntryList({ entries, proteinOnly, isToday, onEdit, onDelete }: P
   return (
     <div className={styles.groups}>
       {groupByMeal(entries).map((group) => (
-        <section key={group.meal} className={styles.group} aria-label={MEAL_LABELS[group.meal]}>
+        <section key={group.meal} className={`card ${styles.group}`} aria-label={MEAL_LABELS[group.meal]}>
           <header className={styles.groupHeader}>
-            <h3 className={styles.groupTitle}>{MEAL_LABELS[group.meal]}</h3>
+            <h3 className="section-title">{MEAL_LABELS[group.meal]}</h3>
             <span className={`${styles.subtotal} num`}>
-              {Math.round(group.subtotal.calories).toLocaleString()} cal · {fmt(group.subtotal.protein)}g P
+              <strong>{Math.round(group.subtotal.calories).toLocaleString()}</strong> cal · {fmt(group.subtotal.protein)}g protein
             </span>
           </header>
-          <ul className={`card ${styles.list}`}>
+          <ul className={styles.list}>
             {group.entries.map((entry) => (
               <li key={entry.id} className={styles.row}>
                 <button

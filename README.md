@@ -60,7 +60,7 @@ npm run preview    # http://localhost:4173
 npm test
 ```
 
-138 unit tests cover barcode lookups (check digits, UPC-E, pack sizes, Open Food Facts parsing), AI estimate parsing, photo resizing, carry-over, water units, sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
+145 unit tests cover barcode lookups (check digits, UPC-E, pack sizes, Open Food Facts parsing), AI estimate parsing, photo resizing, carry-over, water units, sync (two simulated devices against an in-memory server: edits, deletes, conflicts, first-sign-in linking, failed pushes, edits during a push, paging), the outbox change tracking, the goal calculator (BMR, activity, deficits, floors, unit conversion), maintenance and deficit, daily totals, goal progress, serving-multiplier math, local-date / DST logic, meal grouping,
 input validation, history stats, backup validation, merge/replace planning, and the IndexedDB repositories
 (via `fake-indexeddb`, including a full export → JSON → import round trip). Tests run in `America/New_York` (set
 in `vite.config.ts`) so DST cases are deterministic on any machine.

@@ -50,6 +50,10 @@ const FAT_SHARE = 0.25;
 const MAX_PROTEIN_SHARE = 0.35;
 /** Common minimums for unsupervised calorie targets. */
 export const CALORIE_FLOOR: Record<Sex, number> = { female: 1200, male: 1500 };
+export const FIBER_PER_1000_CAL = 14;
+export const TOTAL_SUGAR_PER_2000_CAL = 90;
+/** Mifflin-St Jeor was fitted on adults (19–78); younger users still get a result, with a note. */
+export const ADULT_AGE = 18;
 
 export const PROFILE_LIMITS = {
   age: { min: 15, max: 100 },
@@ -58,7 +62,9 @@ export const PROFILE_LIMITS = {
 } as const;
 
 export interface Calculation {
+  /** Basal metabolic rate (Mifflin-St Jeor), cal/day. */
   bmr: number;
+  /** Maintenance: BMR × activity factor, cal/day. The activity factor already includes exercise. */
   tdee: number;
   goals: Goals;
   /** True if the calorie target was raised to the safety floor. */
@@ -82,9 +88,12 @@ export function calculateGoals(p: Profile): Calculation {
   const fat = Math.round((FAT_SHARE * calories) / 9);
   const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
 
-  // Rules of thumb from dietary guidelines: fiber 14 g per 1,000 cal, sugar at most 10% of calories.
-  const fiber = Math.round((14 * calories) / 1000);
-  const sugar = Math.round((0.1 * calories) / 4);
+  // Fiber: 14 g per 1,000 cal (Dietary Guidelines for Americans / IOM adequate intake).
+  const fiber = Math.round((FIBER_PER_1000_CAL * calories) / 1000);
+  // Sugar: food labels and estimates count *total* sugar (fruit and milk included), so the limit uses the
+  // reference intake for total sugars (90 g per 2,000 cal, EU Regulation 1169/2011), scaled to the calorie
+  // target. WHO's "10% of calories" applies to added (free) sugars only, which labels don't separate.
+  const sugar = Math.round((TOTAL_SUGAR_PER_2000_CAL * calories) / 2000);
 
   return { bmr: Math.round(bmr), tdee: Math.round(tdee), goals: { calories, protein, carbs, fat, fiber, sugar }, floored };
 }

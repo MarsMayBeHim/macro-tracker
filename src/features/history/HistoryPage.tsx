@@ -6,6 +6,7 @@ import { SegmentedControl } from '../../components/fields';
 import { HistoryIcon } from '../../components/icons';
 import { useAllDayTotals } from '../../db/useAllDayTotals';
 import { useSettings } from '../../db/SettingsContext';
+import { maintenanceCalories } from '../../domain/energy';
 import { buildSeries, computeStats } from '../../domain/history';
 import { DayList } from './DayList';
 import { StatTiles } from './StatTiles';
@@ -24,13 +25,17 @@ export default function HistoryPage() {
   const [range, setRange] = useState<'7' | '30'>('7');
 
   const series = useMemo(() => buildSeries(days ?? [], today, Number(range)), [days, today, range]);
-  const stats = useMemo(() => computeStats(series, settings.goals), [series, settings.goals]);
+  const maintenance = useMemo(() => maintenanceCalories(settings.profile), [settings.profile]);
+  const stats = useMemo(
+    () => computeStats(series, settings.goals, { today, maintenance }),
+    [series, settings.goals, today, maintenance],
+  );
 
   if (!days) return <div className={styles.page} aria-busy="true" />;
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>History</h1>
+      <h1 className="page-title">History</h1>
 
       {days.length === 0 ? (
         <EmptyState icon={<HistoryIcon size={28} />} title="No history yet">
@@ -39,16 +44,21 @@ export default function HistoryPage() {
       ) : (
         <>
           <SegmentedControl label="Range" hideLabel options={RANGE_OPTIONS} value={range} onChange={setRange} />
-          <StatTiles stats={stats} />
-          {stats.loggedDays === 0 && (
-            <p className={styles.note}>Nothing logged in this range. Older days are listed below.</p>
-          )}
+          <StatTiles stats={stats} maintenance={maintenance} onSetUpMaintenance={() => goToTab('settings')} />
+          <p className={styles.note}>
+            {stats.loggedDays === 0
+              ? stats.todayPending
+                ? "Averages start tomorrow: today isn't counted until it's over."
+                : 'Nothing logged in this range. Older days are listed below.'
+              : `Averages of ${stats.loggedDays} logged ${stats.loggedDays === 1 ? 'day' : 'days'}${stats.todayPending ? ", not counting today until it's over" : ''}.${maintenance !== null ? ' Maintenance is an estimate from your profile.' : ''}`}
+          </p>
           <TrendChart
             title="Calories"
             dataKey="calories"
             unit="cal"
             color="var(--chart-cal)"
             goal={settings.goals.calories}
+            maintenance={maintenance}
             series={series}
             today={today}
           />

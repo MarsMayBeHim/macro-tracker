@@ -5,7 +5,7 @@
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   --radius-sm: 8px;
-  --radius: 14px;
+  --radius: 16px;
   --radius-lg: 20px;
   --tap: 44px; /* minimum tap target */
   --tabbar-h: 60px;
@@ -27,8 +27,10 @@
   --text: #14171c;
   --text-muted: #59606b;
   --border: #e1e4e8;
+  /* Cards float on a soft shadow in light mode; in dark mode a hairline does that job. */
+  --card-border: rgb(16 24 40 / 0.06);
   --focus: #0d6efd;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 8px rgb(16 24 40 / 0.06);
   --overlay: rgb(10 12 16 / 0.45);
 
   --brand: #0f766e;
@@ -65,6 +67,7 @@
     --text: #eceef1;
     --text-muted: #a3aab5;
     --border: #2b3038;
+    --card-border: #252a31;
     --focus: #6ea8fe;
     --shadow: none;
     --overlay: rgb(0 0 0 / 0.6);
@@ -100,6 +103,7 @@
   --text: #eceef1;
   --text-muted: #a3aab5;
   --border: #2b3038;
+  --card-border: #252a31;
   --focus: #6ea8fe;
   --shadow: none;
   --overlay: rgb(0 0 0 / 0.6);

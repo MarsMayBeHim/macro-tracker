@@ -45,12 +45,15 @@ export default function TodayPage() {
         goals={settings.goals}
         proteinOnly={settings.proteinOnlyMode}
         carry={carry}
+        isToday={selectedDate === today}
       />
       <WaterCard date={selectedDate} goal={settings.waterGoal} unit={settings.waterUnit} />
       <AddEntryForm
         date={selectedDate}
         pastDayLabel={selectedDate === today ? undefined : formatDayLabel(selectedDate, today)}
-        proteinOnly={settings.proteinOnlyMode} onOpenSaved={() => goToTab('saved')} />
+        proteinOnly={settings.proteinOnlyMode}
+        onOpenSaved={() => goToTab('saved')}
+      />
       {entries && (
         <EntryList
           entries={entries}
